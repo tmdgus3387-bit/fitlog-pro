@@ -166,7 +166,7 @@
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
         <div class="flex items-center justify-between mb-3">
           <div>
-            <h3 class="text-sm font-bold text-white">📈 5주차 실적 기반 점진적 과부하 목표</h3>
+            <h3 class="text-sm font-bold text-white">📈 1~5주차 실적 기반 점진적 과부하 목표</h3>
             <p class="text-[11px] text-slate-400">직전 수행 기록과 오늘 증량 목표를 비교하세요</p>
           </div>
           <span class="text-[11px] text-indigo-400 font-medium">자동 연동됨</span>
@@ -590,7 +590,6 @@
       });
     }
 
-    // 백승현 님의 1~5주차 4분할 실제 데이터 & 6주차 목표 반영
     const SPLIT_DEFINITIONS = {
       CHEST: {
         badge: '1일차·가슴',
@@ -614,9 +613,9 @@
             yt: '펙덱플라이 가슴 자극'
           },
           {
-            id: 'c4', name: '딥스 (또는 머신 체스트 프레스)', weight: 0, reps: 12, sets: 3, increment: 0,
-            cues: ['상체를 살짝 앞으로 숙여 아랫가슴 개입 극대화', '어깨가 으쓱하지 않게 전거근·광배근으로 지지'],
-            yt: '가슴 딥스 정석 자세'
+            id: 'c4', name: '머신 체스트 프레스', weight: 40, reps: 12, sets: 3, increment: 5,
+            cues: ['어깨 관절 보호를 위해 팔꿈치 각도 유지', '밀어낸 뒤 이완 시 가슴 근육이 늘어나는 느낌 확인'],
+            yt: '머신 체스트 프레스 자세'
           }
         ]
       },
@@ -647,9 +646,9 @@
             yt: '시티드 케이블 로우 자세'
           },
           {
-            id: 'b5', name: '페이스 풀 / 벤트오버 레이즈', weight: 15, reps: 15, sets: 4, increment: 2.5,
-            cues: ['로프를 눈높이로 당기며 외회전 동반하여 후면 삼각근 수축', '승모근 상부 개입을 줄이고 후면 어깨 고립 집중'],
-            yt: '케이블 페이스풀 후면어깨'
+            id: 'b5', name: '덤벨 벤트오버 레터럴 레이즈', weight: 4, reps: 15, sets: 4, increment: 1,
+            cues: ['상체 각도 고정 후 후면 삼각근으로 바깥쪽·뒤쪽으로 리드', '반동을 줄이고 견갑 후인 유지'],
+            yt: '덤벨 벤트오버 레터럴 레이즈'
           }
         ]
       },
@@ -741,12 +740,11 @@
       }
     };
 
-    const STORAGE_KEY = 'fitlog_pro_state_v3';
+    const STORAGE_KEY = 'fitlog_pro_state_v4';
     const TODAY_STR = new Date().toISOString().split('T')[0];
 
-    // 월요일 휴무, 화-가슴, 수-등, 목-하체, 금-어깨+팔, 토-가슴/보완, 일-유산소/하체
     function getDefaultSplitForToday() {
-      const day = new Date().getDay(); // 0:일, 1:월(휴식), 2:화(가슴), 3:수(등), 4:목(하체), 5:금(어깨+팔), 6:토(가슴)
+      const day = new Date().getDay();
       const map = { 1: 'REST', 2: 'CHEST', 3: 'BACK', 4: 'LOWER', 5: 'SHOULDER', 6: 'CHEST', 0: 'CARDIO' };
       return map[day] || 'CHEST';
     }
@@ -759,7 +757,7 @@
         setList: Array.from({ length: ex.sets }, () => ({ weight: ex.weight, reps: ex.reps, done: false }))
       }));
 
-      // 실제 구글 시트 '일별 운동 기록' (1주차~5주차) 데이터 반영
+      // 11월 10일 ~ 12월 14일 (1주차~5주차, 11/23~12/05 3~4주차 포함) 기록 반영
       const historicalLogs = {
         '2026-11-10': {
           date: '2026-11-10', splitKey: 'CHEST', splitTitle: '1일차: 가슴 (Chest)', totalVolume: 448,
@@ -770,10 +768,9 @@
           date: '2026-11-12', splitKey: 'BACK', splitTitle: '2일차: 등 + 후면어깨', totalVolume: 6275,
           exercises: [
             { name: '풀업 + 어시스트 풀업', sets: [{ weight: 35, reps: 10 }, { weight: 35, reps: 10 }, { weight: 35, reps: 10 }, { weight: 35, reps: 10 }, { weight: 35, reps: 10 }, { weight: 35, reps: 10 }] },
-            { name: '바벨 로우(로우 머신)', sets: [{ weight: 20, reps: 15 }, { weight: 20, reps: 15 }, { weight: 20, reps: 15 }, { weight: 20, reps: 15 }] },
+            { name: '원암 덤벨 로우', sets: [{ weight: 20, reps: 15 }, { weight: 20, reps: 15 }, { weight: 20, reps: 15 }, { weight: 20, reps: 15 }] },
             { name: '랫 풀다운', sets: [{ weight: 40, reps: 10 }, { weight: 40, reps: 10 }, { weight: 40, reps: 10 }, { weight: 40, reps: 10 }] },
-            { name: '시티드 케이블 로우', sets: [{ weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 15 }] },
-            { name: '페이스 풀(후면 어깨)', sets: [{ weight: 15, reps: 15 }, { weight: 15, reps: 15 }, { weight: 15, reps: 15 }] }
+            { name: '시티드 케이블 로우', sets: [{ weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 15 }] }
           ],
           cardio: []
         },
@@ -783,49 +780,88 @@
             { name: '바벨 백 스쿼트', sets: [{ weight: 65, reps: 8 }, { weight: 65, reps: 8 }, { weight: 65, reps: 8 }, { weight: 65, reps: 8 }] },
             { name: '컨벤셔널 데드리프트', sets: [{ weight: 65, reps: 8 }, { weight: 65, reps: 8 }, { weight: 65, reps: 8 }, { weight: 65, reps: 8 }] },
             { name: '머신 레그 프레스', sets: [{ weight: 57, reps: 12 }, { weight: 57, reps: 12 }, { weight: 57, reps: 12 }] },
-            { name: '라잉 레그 컬', sets: [{ weight: 25, reps: 13 }, { weight: 25, reps: 13 }, { weight: 25, reps: 12 }] },
-            { name: '스탠딩 카프 레이즈', sets: [{ weight: 0, reps: 13 }, { weight: 0, reps: 13 }, { weight: 0, reps: 13 }] }
+            { name: '라잉 레그 컬', sets: [{ weight: 25, reps: 13 }, { weight: 25, reps: 13 }, { weight: 25, reps: 12 }] }
           ],
           cardio: []
         },
-        '2026-11-17': {
-          date: '2026-11-17', splitKey: 'CHEST', splitTitle: '1일차: 가슴 (Chest)', totalVolume: 490,
-          exercises: [{ name: '인클라인 덤벨 프레스', sets: [{ weight: 14, reps: 10 }, { weight: 14, reps: 9 }, { weight: 14, reps: 8 }, { weight: 14, reps: 8 }] }],
-          cardio: []
-        },
-        '2026-11-19': {
-          date: '2026-11-19', splitKey: 'BACK', splitTitle: '2일차: 등 + 후면어깨', totalVolume: 5980,
+        // --- 3주차 (11/23 ~ 11/28) ---
+        '2026-11-23': {
+          date: '2026-11-23', splitKey: 'CHEST', splitTitle: '1일차: 가슴 (3주차)', totalVolume: 2920,
           exercises: [
-            { name: '풀업 + 어시스트 풀업', sets: [{ weight: 0, reps: 6 }, { weight: 0, reps: 6 }, { weight: 0, reps: 4 }, { weight: 0, reps: 4 }, { weight: 35, reps: 10 }, { weight: 35, reps: 10 }, { weight: 35, reps: 10 }] },
-            { name: '바벨 로우(로우 머신)', sets: [{ weight: 20, reps: 15 }, { weight: 20, reps: 15 }, { weight: 20, reps: 15 }, { weight: 20, reps: 15 }] },
-            { name: '랫 풀다운', sets: [{ weight: 40, reps: 10 }, { weight: 40, reps: 10 }, { weight: 40, reps: 10 }, { weight: 40, reps: 10 }] },
-            { name: '시티드 케이블 로우', sets: [{ weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 15 }] },
-            { name: '덤벨 벤트오버 레터럴 레이즈', sets: [{ weight: 3, reps: 15 }, { weight: 3, reps: 15 }, { weight: 3, reps: 15 }, { weight: 3, reps: 15 }] }
+            { name: '플랫 덤벨 벤치프레스', sets: [{ weight: 18, reps: 10 }, { weight: 18, reps: 10 }, { weight: 18, reps: 9 }, { weight: 18, reps: 9 }] },
+            { name: '인클라인 덤벨 프레스', sets: [{ weight: 14, reps: 10 }, { weight: 14, reps: 10 }, { weight: 14, reps: 9 }] },
+            { name: '머신 체스트 프레스', sets: [{ weight: 32, reps: 12 }, { weight: 32, reps: 12 }, { weight: 32, reps: 12 }] },
+            { name: '펙 덱 플라이 (체스트 플라이)', sets: [{ weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 14 }] }
           ],
-          cardio: []
+          cardio: [{ type: '야외 러닝', duration: 22, detail: '3.45km · 평균 9.2km/h' }]
         },
-        '2026-11-20': {
-          date: '2026-11-20', splitKey: 'LOWER', splitTitle: '3일차: 하체 (Lower Body)', totalVolume: 7905,
+        '2026-11-24': {
+          date: '2026-11-24', splitKey: 'BACK', splitTitle: '2일차: 등 + 후면어깨 (3주차)', totalVolume: 6878,
           exercises: [
-            { name: '바벨 백 스쿼트', sets: [{ weight: 70, reps: 8 }, { weight: 70, reps: 8 }, { weight: 60, reps: 6 }, { weight: 60, reps: 6 }, { weight: 60, reps: 6 }] },
-            { name: '컨벤셔널 데드리프트', sets: [{ weight: 70, reps: 8 }, { weight: 70, reps: 8 }, { weight: 70, reps: 8 }, { weight: 70, reps: 8 }] },
-            { name: '머신 레그 프레스', sets: [{ weight: 65, reps: 12 }, { weight: 65, reps: 12 }, { weight: 65, reps: 12 }] },
-            { name: '라잉 레그 컬', sets: [{ weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 15 }] },
-            { name: '스탠딩 카프 레이즈', sets: [{ weight: 0, reps: 15 }, { weight: 0, reps: 12 }, { weight: 0, reps: 10 }] }
+            { name: '풀업 + 어시스트 풀업', sets: [{ weight: 0, reps: 6 }, { weight: 0, reps: 6 }, { weight: 0, reps: 4 }] },
+            { name: '원암 덤벨 로우', sets: [{ weight: 30, reps: 15 }, { weight: 40, reps: 15 }, { weight: 40, reps: 15 }, { weight: 40, reps: 15 }] },
+            { name: '랫 풀다운', sets: [{ weight: 40, reps: 15 }, { weight: 40, reps: 12 }, { weight: 40, reps: 14 }, { weight: 40, reps: 10 }, { weight: 40, reps: 5 }] },
+            { name: '시티드 케이블 로우', sets: [{ weight: 25, reps: 12 }, { weight: 25, reps: 12 }, { weight: 25, reps: 12 }, { weight: 32, reps: 9 }] },
+            { name: '덤벨 벤트오버 레터럴 레이즈', sets: [{ weight: 4, reps: 15 }, { weight: 4, reps: 15 }, { weight: 4, reps: 15 }, { weight: 4, reps: 15 }] }
           ],
           cardio: []
         },
-        '2026-11-21': {
-          date: '2026-11-21', splitKey: 'SHOULDER', splitTitle: '4일차: 어깨 + 팔', totalVolume: 2211,
+        '2026-11-26': {
+          date: '2026-11-26', splitKey: 'LOWER', splitTitle: '3일차: 하체 (3주차)', totalVolume: 6868,
           exercises: [
-            { name: '시티드 덤벨 숄더 프레스', sets: [{ weight: 14, reps: 7 }, { weight: 12, reps: 8 }, { weight: 12, reps: 10 }, { weight: 12, reps: 9 }, { weight: 12, reps: 8 }] },
-            { name: '덤벨 사이드 레터럴 레이즈', sets: [{ weight: 6, reps: 11 }, { weight: 6, reps: 16 }, { weight: 6, reps: 17 }, { weight: 6, reps: 17 }, { weight: 6, reps: 17 }] },
-            { name: '케이블 푸시다운(삼두)', sets: [{ weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 4 }] }
+            { name: '바벨 백 스쿼트', sets: [{ weight: 60, reps: 5 }, { weight: 60, reps: 5 }, { weight: 40, reps: 5 }, { weight: 40, reps: 5 }] },
+            { name: '컨벤셔널 데드리프트', sets: [{ weight: 80, reps: 5 }, { weight: 80, reps: 5 }, { weight: 70, reps: 5 }, { weight: 70, reps: 5 }] },
+            { name: '머신 레그 프레스', sets: [{ weight: 65, reps: 12 }, { weight: 65, reps: 12 }, { weight: 72, reps: 12 }, { weight: 72, reps: 12 }] },
+            { name: '라잉 레그 컬', sets: [{ weight: 30, reps: 12 }, { weight: 30, reps: 12 }, { weight: 30, reps: 12 }] },
+            { name: '스탠딩 카프 레이즈', sets: [{ weight: 0, reps: 15 }, { weight: 0, reps: 15 }, { weight: 0, reps: 15 }] }
           ],
           cardio: []
         },
+        '2026-11-27': {
+          date: '2026-11-27', splitKey: 'SHOULDER', splitTitle: '4일차: 어깨 + 팔 (3주차)', totalVolume: 3366,
+          exercises: [
+            { name: '시티드 덤벨 숄더 프레스', sets: [{ weight: 10, reps: 12 }, { weight: 12, reps: 10 }, { weight: 12, reps: 9 }, { weight: 12, reps: 10 }, { weight: 12, reps: 9 }] },
+            { name: '덤벨 사이드 레터럴 레이즈', sets: [{ weight: 6, reps: 18 }, { weight: 6, reps: 20 }, { weight: 6, reps: 21 }, { weight: 6, reps: 22 }, { weight: 6, reps: 30 }] },
+            { name: '케이블 푸시다운 (삼두)', sets: [{ weight: 25, reps: 12 }, { weight: 25, reps: 12 }, { weight: 25, reps: 12 }] },
+            { name: '이지바 / 덤벨 컬 (이두)', sets: [{ weight: 10, reps: 15 }, { weight: 10, reps: 15 }, { weight: 0, reps: 15 }] }
+          ],
+          cardio: []
+        },
+        // --- 4주차 (11/30 ~ 12/05) ---
+        '2026-12-01': {
+          date: '2026-12-01', splitKey: 'CHEST', splitTitle: '1일차: 가슴 (4주차)', totalVolume: 3940,
+          exercises: [
+            { name: '플랫 덤벨 벤치프레스', sets: [{ weight: 20, reps: 10 }, { weight: 20, reps: 9 }, { weight: 20, reps: 8 }, { weight: 20, reps: 8 }] },
+            { name: '인클라인 덤벨 프레스', sets: [{ weight: 14, reps: 10 }, { weight: 14, reps: 10 }, { weight: 14, reps: 9 }, { weight: 14, reps: 9 }] },
+            { name: '머신 체스트 프레스', sets: [{ weight: 40, reps: 12 }, { weight: 40, reps: 12 }, { weight: 40, reps: 10 }] },
+            { name: '펙 덱 플라이 (체스트 플라이)', sets: [{ weight: 30, reps: 15 }, { weight: 30, reps: 14 }, { weight: 30, reps: 12 }] }
+          ],
+          cardio: [{ type: '천국의 계단', duration: 15, detail: '4주차 마무리' }]
+        },
+        '2026-12-03': {
+          date: '2026-12-03', splitKey: 'BACK', splitTitle: '2일차: 등 + 후면어깨 (4주차)', totalVolume: 6420,
+          exercises: [
+            { name: '풀업 + 어시스트 풀업', sets: [{ weight: 0, reps: 7 }, { weight: 0, reps: 6 }, { weight: 35, reps: 12 }, { weight: 35, reps: 12 }, { weight: 35, reps: 11 }] },
+            { name: '원암 덤벨 로우', sets: [{ weight: 20, reps: 12 }, { weight: 20, reps: 12 }, { weight: 20, reps: 12 }, { weight: 20, reps: 12 }] },
+            { name: '랫 풀다운', sets: [{ weight: 40, reps: 12 }, { weight: 40, reps: 12 }, { weight: 40, reps: 11 }, { weight: 40, reps: 10 }] },
+            { name: '시티드 케이블 로우', sets: [{ weight: 30, reps: 12 }, { weight: 30, reps: 12 }, { weight: 30, reps: 12 }, { weight: 30, reps: 10 }] },
+            { name: '덤벨 벤트오버 레터럴 레이즈', sets: [{ weight: 4, reps: 15 }, { weight: 4, reps: 15 }, { weight: 4, reps: 15 }, { weight: 4, reps: 15 }] }
+          ],
+          cardio: []
+        },
+        '2026-12-05': {
+          date: '2026-12-05', splitKey: 'LOWER', splitTitle: '3일차: 하체 (4주차 PR)', totalVolume: 7460,
+          exercises: [
+            { name: '바벨 백 스쿼트', sets: [{ weight: 60, reps: 8 }, { weight: 60, reps: 8 }, { weight: 40, reps: 10 }, { weight: 40, reps: 10 }] },
+            { name: '컨벤셔널 데드리프트', sets: [{ weight: 90, reps: 3 }, { weight: 80, reps: 5 }, { weight: 80, reps: 5 }, { weight: 80, reps: 5 }] },
+            { name: '머신 레그 프레스', sets: [{ weight: 80, reps: 12 }, { weight: 80, reps: 12 }, { weight: 80, reps: 12 }] },
+            { name: '라잉 레그 컬', sets: [{ weight: 30, reps: 12 }, { weight: 30, reps: 12 }, { weight: 30, reps: 12 }] }
+          ],
+          cardio: []
+        },
+        // --- 5주차 (12/08 ~ 12/14) ---
         '2026-12-08': {
-          date: '2026-12-08', splitKey: 'CHEST', splitTitle: '1일차: 가슴 (Chest)', totalVolume: 2340,
+          date: '2026-12-08', splitKey: 'CHEST', splitTitle: '1일차: 가슴 (5주차)', totalVolume: 2340,
           exercises: [
             { name: '인클라인 덤벨 프레스', sets: [{ weight: 14, reps: 10 }, { weight: 14, reps: 10 }, { weight: 14, reps: 9 }, { weight: 14, reps: 9 }] },
             { name: '플랫 덤벨 벤치프레스', sets: [{ weight: 20, reps: 8 }, { weight: 20, reps: 8 }, { weight: 20, reps: 8 }, { weight: 20, reps: 8 }] },
@@ -834,7 +870,7 @@
           cardio: [{ type: '천국의 계단', duration: 15, detail: '5주차 유산소' }]
         },
         '2026-12-09': {
-          date: '2026-12-09', splitKey: 'BACK', splitTitle: '2일차: 등 + 후면어깨', totalVolume: 5120,
+          date: '2026-12-09', splitKey: 'BACK', splitTitle: '2일차: 등 + 후면어깨 (5주차)', totalVolume: 5120,
           exercises: [
             { name: '풀업 + 어시스트 풀업', sets: [{ weight: 0, reps: 7 }, { weight: 0, reps: 6 }, { weight: 0, reps: 5 }, { weight: 35, reps: 12 }, { weight: 35, reps: 11 }, { weight: 35, reps: 11 }] },
             { name: '원암 덤벨 로우', sets: [{ weight: 20, reps: 12 }, { weight: 20, reps: 12 }, { weight: 20, reps: 12 }, { weight: 20, reps: 12 }] },
@@ -844,16 +880,16 @@
           cardio: []
         },
         '2026-12-12': {
-          date: '2026-12-12', splitKey: 'SHOULDER', splitTitle: '4일차: 어깨 + 팔', totalVolume: 2650,
+          date: '2026-12-12', splitKey: 'SHOULDER', splitTitle: '4일차: 어깨 + 팔 (5주차)', totalVolume: 2650,
           exercises: [
             { name: '시티드 덤벨 숄더 프레스', sets: [{ weight: 14, reps: 8 }, { weight: 14, reps: 8 }, { weight: 12, reps: 10 }, { weight: 12, reps: 10 }] },
             { name: '덤벨 사이드 레터럴 레이즈', sets: [{ weight: 7, reps: 14 }, { weight: 7, reps: 14 }, { weight: 6, reps: 16 }, { weight: 6, reps: 16 }] },
-            { name: '케이블 푸시다운(삼두)', sets: [{ weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 14 }, { weight: 25, reps: 12 }] }
+            { name: '케이블 푸시다운 (삼두)', sets: [{ weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 14 }, { weight: 25, reps: 12 }] }
           ],
           cardio: []
         },
         '2026-12-14': {
-          date: '2026-12-14', splitKey: 'LOWER', splitTitle: '3일차: 하체 (Lower Body)', totalVolume: 6110,
+          date: '2026-12-14', splitKey: 'LOWER', splitTitle: '3일차: 하체 (5주차)', totalVolume: 6110,
           exercises: [
             { name: '바벨 백 스쿼트', sets: [{ weight: 60, reps: 8 }, { weight: 60, reps: 8 }, { weight: 60, reps: 8 }] },
             { name: '컨벤셔널 데드리프트', sets: [{ weight: 90, reps: 4 }, { weight: 80, reps: 5 }, { weight: 80, reps: 5 }, { weight: 80, reps: 5 }] },
@@ -943,7 +979,6 @@
       if (tabName === 'inbody') renderInBodyTab();
     }
 
-    // ==================== 오늘 탭 렌더링 ====================
     function renderTodayTab() {
       const def = appState.routines[appState.todaySplit] || SPLIT_DEFINITIONS.CHEST;
       document.getElementById('today-split-title').textContent = def.title;
@@ -1031,7 +1066,6 @@
       renderTodayTab();
     }
 
-    // ==================== 운동 탭 렌더링 ====================
     function renderWorkoutTab() {
       const def = appState.routines[appState.todaySplit] || SPLIT_DEFINITIONS.CHEST;
       document.getElementById('workout-badge').textContent = def.badge;
@@ -1228,7 +1262,6 @@
       alert('오늘 운동 기록이 저장되었으며 점진적 과부하 목표가 반영되었습니다!');
     }
 
-    // ==================== 달력 탭 렌더링 ====================
     function renderCalendarTab() {
       document.getElementById('calendar-month-label').textContent = `${calYear}년 ${calMonth + 1}월`;
       const prefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
@@ -1355,7 +1388,6 @@
       }).join('');
     }
 
-    // ==================== 달력 기록 편집 모달 ====================
     function openCalendarEditModal() {
       const log = appState.workoutLogs[selectedCalDate];
       document.getElementById('cal-edit-title').textContent = `${selectedCalDate} 기록 편집`;
@@ -1476,7 +1508,6 @@
       renderCalendarTab();
     }
 
-    // ==================== 인바디 탭 렌더링 ====================
     function renderInBodyTab() {
       const list = appState.inBodyRecords;
       if (list.length > 0) {
@@ -1553,7 +1584,6 @@
       renderInBodyTab();
     }
 
-    // ==================== 모달 제어 & 타이머 ====================
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
     }
