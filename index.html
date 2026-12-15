@@ -72,10 +72,10 @@
           <div>
             <div class="flex items-center gap-2">
               <span class="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 text-[11px] font-semibold">오늘 루틴</span>
-              <span class="text-xs text-slate-400">월요일 고정 휴식 사이클</span>
+              <span class="text-xs text-slate-400">월요일 휴무 · 화가슴·수등·목하체·금어깨팔</span>
             </div>
-            <h2 id="today-split-title" class="text-xl font-bold text-white mt-1.5">하체 (Lower Body)</h2>
-            <p id="today-split-desc" class="text-xs text-slate-400 mt-0.5">스쿼트·데드리프트 중심 하체 스트렝스 & 근비대</p>
+            <h2 id="today-split-title" class="text-xl font-bold text-white mt-1.5">1일차: 가슴 (Chest)</h2>
+            <p id="today-split-desc" class="text-xs text-slate-400 mt-0.5">인클라인 덤벨 프레스 · 플랫 벤치 · 펙 덱 플라이</p>
           </div>
           <button onclick="switchTab('workout')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-lg shadow-indigo-600/25 transition shrink-0">
             운동 시작 →
@@ -83,11 +83,11 @@
         </div>
 
         <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center gap-1.5 overflow-x-auto">
-          <span class="text-[11px] text-slate-500 mr-1 shrink-0">오늘 부위 변경:</span>
-          <button onclick="changeTodaySplit('LOWER')" class="split-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0" data-split="LOWER">하체</button>
-          <button onclick="changeTodaySplit('SHOULDER')" class="split-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0" data-split="SHOULDER">어깨</button>
+          <span class="text-[11px] text-slate-500 mr-1 shrink-0">오늘 부위:</span>
           <button onclick="changeTodaySplit('CHEST')" class="split-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0" data-split="CHEST">가슴</button>
-          <button onclick="changeTodaySplit('BACK')" class="split-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0" data-split="BACK">등</button>
+          <button onclick="changeTodaySplit('BACK')" class="split-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0" data-split="BACK">등+후면</button>
+          <button onclick="changeTodaySplit('LOWER')" class="split-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0" data-split="LOWER">하체</button>
+          <button onclick="changeTodaySplit('SHOULDER')" class="split-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0" data-split="SHOULDER">어깨+팔</button>
           <button onclick="changeTodaySplit('CARDIO')" class="split-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0" data-split="CARDIO">러닝/하이록스</button>
           <button onclick="changeTodaySplit('REST')" class="split-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0" data-split="REST">휴식</button>
         </div>
@@ -98,13 +98,13 @@
         <div class="flex items-center justify-between mb-2">
           <div>
             <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
-              <span>🥩</span> 오늘의 단백질 루틴
+              <span>🥩</span> 오늘의 단백질 루틴 (린매스업)
             </h3>
             <p class="text-[11px] text-slate-400">원터치로 평소 식단을 바로 누적하세요</p>
           </div>
           <div class="text-right">
             <span id="protein-current" class="text-lg font-extrabold text-emerald-400">0</span>
-            <span class="text-xs text-slate-400">/ <span id="protein-goal">140</span>g</span>
+            <span class="text-xs text-slate-400">/ <span id="protein-goal">150</span>g</span>
           </div>
         </div>
 
@@ -166,10 +166,10 @@
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
         <div class="flex items-center justify-between mb-3">
           <div>
-            <h3 class="text-sm font-bold text-white">📈 오늘의 점진적 과부하 목표</h3>
+            <h3 class="text-sm font-bold text-white">📈 5주차 실적 기반 점진적 과부하 목표</h3>
             <p class="text-[11px] text-slate-400">직전 수행 기록과 오늘 증량 목표를 비교하세요</p>
           </div>
-          <span class="text-[11px] text-indigo-400 font-medium">자동 계산됨</span>
+          <span class="text-[11px] text-indigo-400 font-medium">자동 연동됨</span>
         </div>
         <div id="today-preview-list" class="space-y-2.5"></div>
       </div>
@@ -189,8 +189,8 @@
 
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex items-center justify-between">
         <div>
-          <span id="workout-badge" class="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 text-[11px] font-semibold">하체</span>
-          <h2 id="workout-title" class="text-lg font-bold text-white mt-1">하체 (Lower Body)</h2>
+          <span id="workout-badge" class="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 text-[11px] font-semibold">가슴</span>
+          <h2 id="workout-title" class="text-lg font-bold text-white mt-1">1일차: 가슴 (Chest)</h2>
         </div>
         <div class="text-right">
           <div class="text-[11px] text-slate-400">현재 완료 볼륨</div>
@@ -222,7 +222,7 @@
             <option value="로잉/스키에르그">로잉/스키에르그</option>
           </select>
           <input id="cardio-duration" type="number" placeholder="시간(분)" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
-          <input id="cardio-detail" type="text" placeholder="강도/거리 (예: 5km)" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
+          <input id="cardio-detail" type="text" placeholder="강도/거리 (예: 15분)" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
         </div>
         <button onclick="addCardioLog()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-teal-300 border border-teal-500/30 transition">
           + 유산소/컨디셔닝 기록 추가
@@ -272,10 +272,10 @@
         <div id="calendar-grid" class="grid grid-cols-7 gap-1"></div>
 
         <div class="mt-3 pt-3 border-t border-slate-800 flex flex-wrap gap-2 text-[10px] text-slate-400">
-          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-indigo-500 inline-block"></i>하체</span>
-          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-amber-500 inline-block"></i>어깨</span>
           <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-rose-500 inline-block"></i>가슴</span>
-          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></i>등</span>
+          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></i>등+후면</span>
+          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-indigo-500 inline-block"></i>하체</span>
+          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-amber-500 inline-block"></i>어깨+팔</span>
           <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-teal-400 inline-block"></i>유산소/하이록스</span>
         </div>
       </div>
@@ -300,10 +300,10 @@
           </div>
           <select id="trend-split-filter" onchange="renderWeeklyTrend()" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
             <option value="ALL">전체 부위 합산</option>
-            <option value="LOWER">하체 (Lower)</option>
-            <option value="SHOULDER">어깨 (Shoulder)</option>
             <option value="CHEST">가슴 (Chest)</option>
-            <option value="BACK">등 (Back)</option>
+            <option value="BACK">등+후면 (Back)</option>
+            <option value="LOWER">하체 (Lower)</option>
+            <option value="SHOULDER">어깨+팔 (Shoulder & Arm)</option>
             <option value="CARDIO">유산소/하이록스</option>
           </select>
         </div>
@@ -317,7 +317,7 @@
         <div class="flex items-center justify-between mb-3">
           <div>
             <h2 class="text-base font-bold text-white">⚖️ 인바디 체성분 추이</h2>
-            <p class="text-[11px] text-slate-400">신장 174.1cm 기준 체중·골격근량 변화</p>
+            <p class="text-[11px] text-slate-400">신장 174.1cm · 목표: 린매스업</p>
           </div>
         </div>
 
@@ -431,13 +431,13 @@
       <div>
         <div class="text-[11px] font-semibold text-slate-400 mb-2">⚡ 빠른 보조 · 하이록스 프리셋</div>
         <div class="flex flex-wrap gap-1.5">
+          <button onclick="fillExercisePreset('인클라인 덤벨 프레스', 16, 10, 4)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 text-[11px] text-slate-200">인클라인 덤벨 프레스</button>
+          <button onclick="fillExercisePreset('플랫 덤벨 벤치프레스', 20, 10, 4)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 text-[11px] text-slate-200">플랫 덤벨 벤치</button>
+          <button onclick="fillExercisePreset('원암 덤벨 로우', 20, 12, 4)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 text-[11px] text-slate-200">원암 덤벨 로우</button>
           <button onclick="fillExercisePreset('레그 익스텐션', 45, 12, 3)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 text-[11px] text-slate-200">레그 익스텐션</button>
-          <button onclick="fillExercisePreset('딥스', 0, 12, 3)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 text-[11px] text-slate-200">딥스</button>
-          <button onclick="fillExercisePreset('케이블 크로스오버', 15, 15, 3)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 text-[11px] text-slate-200">케이블 크로스오버</button>
           <button onclick="fillExercisePreset('바벨 파워 스내치', 40, 6, 4)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 text-[11px] text-slate-200">바벨 파워 스내치</button>
           <button onclick="fillExercisePreset('월볼샷 (9kg)', 9, 20, 4)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 text-[11px] text-slate-200">월볼샷 (9kg)</button>
           <button onclick="fillExercisePreset('행잉 레그 레이즈', 0, 15, 3)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 text-[11px] text-slate-200">행잉 레그 레이즈</button>
-          <button onclick="fillExercisePreset('이지바 컬', 25, 12, 3)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 text-[11px] text-slate-200">이지바 컬</button>
         </div>
       </div>
 
@@ -523,10 +523,10 @@
         <div>
           <label class="text-[11px] text-slate-400 block mb-1">운동 부위</label>
           <select id="cal-edit-split" onchange="onCalEditSplitChange()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
-            <option value="LOWER">하체 (Lower)</option>
-            <option value="SHOULDER">어깨 (Shoulder)</option>
-            <option value="CHEST">가슴 (Chest)</option>
-            <option value="BACK">등 (Back)</option>
+            <option value="CHEST">1일차: 가슴 (Chest)</option>
+            <option value="BACK">2일차: 등 + 후면어깨</option>
+            <option value="LOWER">3일차: 하체 (Lower)</option>
+            <option value="SHOULDER">4일차: 어깨 + 팔</option>
             <option value="CARDIO">유산소 / 하이록스</option>
           </select>
         </div>
@@ -551,7 +551,7 @@
         </div>
         <div>
           <label class="text-[11px] text-slate-400 block mb-1">유산소 메모</label>
-          <input id="cal-edit-cardio-note" type="text" placeholder="예: 천국의 계단 20분" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <input id="cal-edit-cardio-note" type="text" placeholder="예: 천국의 계단 15분" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
         </div>
       </div>
 
@@ -584,120 +584,140 @@
   </div>
 
   <script>
-    // 정식 Service Worker 등록
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
 
+    // 백승현 님의 1~5주차 4분할 실제 데이터 & 6주차 목표 반영
     const SPLIT_DEFINITIONS = {
-      LOWER: {
-        badge: '하체',
-        title: '하체 (Lower Body)',
-        desc: '스쿼트·데드리프트 중심 하체 스트렝스 & 근비대',
-        color: 'bg-indigo-500',
-        exercises: [
-          {
-            id: 'l1', name: '바벨 스쿼트', weight: 90, reps: 8, sets: 4, increment: 5,
-            cues: ['발바닥 전체로 지면을 누르며 엉덩이를 뒤로 빼며 앉기', '무릎이 발끝 방향과 일치하도록 유지', '최하단에서 복압 유지 후 수직으로 밀어올리기'],
-            yt: '바벨 스쿼트 자세 강의'
-          },
-          {
-            id: 'l2', name: '컨벤셔널 데드리프트', weight: 100, reps: 8, sets: 4, increment: 5,
-            cues: ['바벨을 정강이에 밀착시키고 광배근 잠그기', '허리가 말리지 않도록 가슴을 들고 복압 고정', '지면을 발로 밀어내며 무릎과 고관절 동시 신전'],
-            yt: '컨벤셔널 데드리프트 자세'
-          },
-          {
-            id: 'l3', name: '레그 프레스', weight: 140, reps: 12, sets: 3, increment: 5,
-            cues: ['엉덩이와 허리가 패드에서 뜨지 않는 가동범위 유지', '무릎을 완전히 락아웃하지 않고 텐션 유지'],
-            yt: '레그프레스 자세'
-          },
-          {
-            id: 'l4', name: '라잉 레그 컬', weight: 35, reps: 12, sets: 3, increment: 2.5,
-            cues: ['골반을 패드에 고정해 허리 개입 최소화', '발목을 당긴 상태로 햄스트링 수축 집중'],
-            yt: '라잉 레그컬 자세'
-          }
-        ]
-      },
-      SHOULDER: {
-        badge: '어깨',
-        title: '어깨 (Shoulder)',
-        desc: '전면·측면·후면 삼각근 균형 발달',
-        color: 'bg-amber-500',
-        exercises: [
-          {
-            id: 's1', name: '덤벨 숄더 프레스', weight: 20, reps: 10, sets: 4, increment: 2.5,
-            cues: ['팔꿈치를 몸통보다 살짝 앞쪽(견갑면)에 위치', '승모근이 으쓱하지 않게 어깨를 내린 상태 유지'],
-            yt: '덤벨 숄더프레스 자세'
-          },
-          {
-            id: 's2', name: '사이드 레터럴 레이즈', weight: 8, reps: 15, sets: 4, increment: 1,
-            cues: ['손목이 팔꿈치보다 올라가지 않도록 새끼손가락 방향 리드', '반동 없이 측면 삼각근으로 멀리 던지듯 들어올리기'],
-            yt: '사이드 레터럴 레이즈 자세'
-          },
-          {
-            id: 's3', name: '케이블 페이스 풀', weight: 20, reps: 15, sets: 3, increment: 2.5,
-            cues: ['로프를 이마 방향으로 당기며 외회전 동반', '후면 삼각근과 승모근 하부 수축'],
-            yt: '케이블 페이스풀 자세'
-          }
-        ]
-      },
       CHEST: {
-        badge: '가슴',
-        title: '가슴 (Chest)',
-        desc: '플랫·인클라인 프레스 & 고립 운동',
+        badge: '1일차·가슴',
+        title: '1일차: 가슴 (Chest)',
+        desc: '인클라인 덤벨 16kg 도전 · 플랫 덤벨 벤치 20kg 안착',
         color: 'bg-rose-500',
         exercises: [
           {
-            id: 'c1', name: '플랫 벤치프레스', weight: 70, reps: 8, sets: 4, increment: 2.5,
-            cues: ['견갑골을 후인·하강하여 가슴 아치 확보', '바벨을 명치 아래쪽 가슴 라인으로 내렸다가 수직 프레스'],
-            yt: '벤치프레스 자세'
+            id: 'c1', name: '인클라인 덤벨 프레스', weight: 16, reps: 10, sets: 4, increment: 2,
+            cues: ['벤치 각도 30도 세팅, 견갑골 후인·하강 후 윗가슴 스트레칭', '팔꿈치 각도 45~60도 유지하여 전면 삼각근 개입 최소화', '최상단에서 덤벨끼리 부딪히지 않게 수직 궤적 유지'],
+            yt: '인클라인 덤벨프레스 자세 강의'
           },
           {
-            id: 'c2', name: '인클라인 덤벨 프레스', weight: 22, reps: 10, sets: 4, increment: 2,
-            cues: ['벤치 각도 30도 세팅, 윗가슴 스트레칭에 집중', '팔꿈치 각도 45~60도 유지'],
-            yt: '인클라인 덤벨프레스 자세'
+            id: 'c2', name: '플랫 덤벨 벤치프레스', weight: 20, reps: 10, sets: 4, increment: 2,
+            cues: ['허리 아치와 발바닥 지면 고정(레그 드라이브) 유지', '가슴 중앙 라인으로 깊게 이완 후 대흉근 수축으로 밀어올리기'],
+            yt: '플랫 덤벨 벤치프레스 자세'
           },
           {
-            id: 'c3', name: '펙 덱 플라이', weight: 45, reps: 12, sets: 3, increment: 2.5,
-            cues: ['팔꿈치를 살짝 굽힌 각도 그대로 안아주듯 수축', '이완 시 가슴 근육이 늘어나는 텐션 유지'],
-            yt: '펙덱플라이 자세'
+            id: 'c3', name: '펙 덱 플라이 (체스트 플라이)', weight: 45, reps: 12, sets: 3, increment: 5,
+            cues: ['팔꿈치를 살짝 굽힌 각도 그대로 고정하고 안아주듯 수축', '이완 시 어깨가 앞으로 말리지 않게 가슴 텐션 유지'],
+            yt: '펙덱플라이 가슴 자극'
+          },
+          {
+            id: 'c4', name: '딥스 (또는 머신 체스트 프레스)', weight: 0, reps: 12, sets: 3, increment: 0,
+            cues: ['상체를 살짝 앞으로 숙여 아랫가슴 개입 극대화', '어깨가 으쓱하지 않게 전거근·광배근으로 지지'],
+            yt: '가슴 딥스 정석 자세'
           }
         ]
       },
       BACK: {
-        badge: '등',
-        title: '등 (Back)',
-        desc: '광배근 너비와 승모근·능형근 두께감',
+        badge: '2일차·등+후면',
+        title: '2일차: 등 + 후면어깨 (Back)',
+        desc: '풀업 52회 돌파 · 원암 덤벨 로우 · 시티드 케이블 로우 30kg',
         color: 'bg-emerald-500',
         exercises: [
           {
-            id: 'b1', name: '풀업 (턱걸이)', weight: 0, reps: 8, sets: 4, increment: 0,
-            cues: ['매달린 상태에서 어깨를 먼저 아래로 내린 후 당기기', '가슴 윗부분이 바에 닿는 느낌으로 팔꿈치를 옆구리로 당김'],
-            yt: '풀업 정석 자세'
+            id: 'b1', name: '풀업 + 어시스트 풀업', weight: 0, reps: 8, sets: 6, increment: 0,
+            cues: ['매달린 상태에서 숄더 패킹(어깨 하강) 먼저 수행 후 당기기', '맨몸 실패 지점 이후 어시스트(35kg)로 총 볼륨 확보'],
+            yt: '풀업 정석 자세 광배근 자극'
           },
           {
-            id: 'b2', name: '원암 덤벨 로우', weight: 24, reps: 10, sets: 4, increment: 2,
-            cues: ['척추 중립 유지 후 덤벨을 골반 방향으로 당기기', '이완 시 광배근이 충분히 늘어나도록 허용'],
+            id: 'b2', name: '원암 덤벨 로우', weight: 20, reps: 12, sets: 4, increment: 2,
+            cues: ['척추 중립 유지 후 덤벨을 골반(뒷주머니) 방향으로 당기기', '최대 이완 시 광배근이 충분히 늘어나도록 허용'],
             yt: '원암 덤벨로우 자세'
           },
           {
-            id: 'b3', name: '랫 풀다운', weight: 55, reps: 12, sets: 3, increment: 2.5,
-            cues: ['상체를 과하게 젖히지 않고 쇄골 윗부분으로 바 당기기', '팔꿈치로 내린다는 이미지 유지'],
-            yt: '랫풀다운 자세'
+            id: 'b3', name: '랫 풀다운', weight: 45, reps: 12, sets: 4, increment: 5,
+            cues: ['상체를 과하게 뒤로 젖히지 않고 쇄골 윗부분으로 바 당기기', '손아귀 힘이 아닌 팔꿈치로 아래로 누른다는 이미지 유지'],
+            yt: '랫풀다운 광배근 자극'
           },
           {
-            id: 'b4', name: '시티드 케이블 로우', weight: 50, reps: 12, sets: 3, increment: 2.5,
-            cues: ['허리를 세우고 배꼽 방향으로 당기며 견갑 수축', '이완 시 상체가 앞으로 끌려가지 않게 코어 고정'],
+            id: 'b4', name: '시티드 케이블 로우', weight: 30, reps: 15, sets: 4, increment: 5,
+            cues: ['허리를 꼿꼿이 세우고 배꼽 방향으로 당기며 견갑 수축', '이완 시 상체가 앞으로 끌려가지 않게 코어 고정'],
             yt: '시티드 케이블 로우 자세'
+          },
+          {
+            id: 'b5', name: '페이스 풀 / 벤트오버 레이즈', weight: 15, reps: 15, sets: 4, increment: 2.5,
+            cues: ['로프를 눈높이로 당기며 외회전 동반하여 후면 삼각근 수축', '승모근 상부 개입을 줄이고 후면 어깨 고립 집중'],
+            yt: '케이블 페이스풀 후면어깨'
+          }
+        ]
+      },
+      LOWER: {
+        badge: '3일차·하체',
+        title: '3일차: 하체 (Lower Body)',
+        desc: '데드리프트 90kg PR · 백 스쿼트 70kg · 레그 프레스 80kg',
+        color: 'bg-indigo-500',
+        exercises: [
+          {
+            id: 'l1', name: '바벨 백 스쿼트', weight: 70, reps: 8, sets: 4, increment: 5,
+            cues: ['발바닥 전체로 지면을 누르며 엉덩이를 뒤로 빼며 하강', '무릎이 안쪽으로 모이지 않고 발끝 방향과 일치하도록 정렬', '최하단에서 허리가 말리지 않게 복압 유지 후 수직 상승'],
+            yt: '바벨 스쿼트 자세 교정 강의'
+          },
+          {
+            id: 'l2', name: '컨벤셔널 데드리프트', weight: 85, reps: 8, sets: 5, increment: 5,
+            cues: ['바벨을 정강이에 밀착시키고 광배근을 단단히 잠그기', '허리 중립과 복압을 유지한 채 발바닥으로 지면 밀어내기', '탑 포지션에서 과신전 없이 엉덩이 수축으로 마무리'],
+            yt: '컨벤셔널 데드리프트 자세'
+          },
+          {
+            id: 'l3', name: '머신 레그 프레스', weight: 80, reps: 14, sets: 3, increment: 10,
+            cues: ['엉덩이와 허리가 패드에서 뜨지 않는 가동범위까지만 하강', '무릎을 완전히 락아웃하지 않고 95% 지점에서 전환'],
+            yt: '레그프레스 올바른 자세'
+          },
+          {
+            id: 'l4', name: '라잉 레그 컬', weight: 30, reps: 15, sets: 3, increment: 5,
+            cues: ['골반을 패드에 단단히 눌러 허리 개입 최소화', '발목을 몸쪽으로 당긴 상태에서 햄스트링 수축 집중'],
+            yt: '라잉 레그컬 자세'
+          },
+          {
+            id: 'l5', name: '스탠딩 카프 레이즈', weight: 0, reps: 15, sets: 3, increment: 0,
+            cues: ['발뒤꿈치를 최대한 아래로 늘렸다가 엄지발가락 뿌리로 수직 상승', '최상단에서 1초 정지 후 천천히 하강'],
+            yt: '스탠딩 카프 레이즈 자세'
+          }
+        ]
+      },
+      SHOULDER: {
+        badge: '4일차·어깨+팔',
+        title: '4일차: 어깨 + 팔 (Shoulder & Arm)',
+        desc: '덤벨 숄더 프레스 14kg · 사레레 7kg · 케이블 푸시다운 25kg',
+        color: 'bg-amber-500',
+        exercises: [
+          {
+            id: 's1', name: '시티드 덤벨 숄더 프레스', weight: 14, reps: 10, sets: 5, increment: 2,
+            cues: ['팔꿈치를 몸통보다 살짝 앞쪽(견갑면)에 위치', '승모근이 으쓱하지 않게 어깨를 아래로 고정한 채 수직 프레스'],
+            yt: '덤벨 숄더프레스 자세'
+          },
+          {
+            id: 's2', name: '덤벨 사이드 레터럴 레이즈', weight: 7, reps: 15, sets: 5, increment: 1,
+            cues: ['손목이 팔꿈치보다 올라가지 않도록 새끼손가락 방향 리드', '상체 반동 없이 측면 삼각근으로 멀리 던지듯 상승'],
+            yt: '사이드 레터럴 레이즈 자극점'
+          },
+          {
+            id: 's3', name: '케이블 푸시다운 (삼두)', weight: 25, reps: 15, sets: 4, increment: 5,
+            cues: ['팔꿈치를 옆구리에 고정하고 전완근만 움직여 삼두 완전 신전', '이완 시 팔꿈치가 들리지 않게 텐션 유지'],
+            yt: '케이블 푸시다운 삼두 자세'
+          },
+          {
+            id: 's4', name: '이지바 / 덤벨 컬 (이두)', weight: 20, reps: 12, sets: 4, increment: 2.5,
+            cues: ['팔꿈치를 고정하고 반동 없이 이두근 수축 집중', '네거티브(내리는 동작) 2초간 천천히 통제'],
+            yt: '바벨 컬 이두 자세'
           }
         ]
       },
       CARDIO: {
         badge: '러닝/하이록스',
-        title: '러닝 & 하이록스 컨디셔닝',
-        desc: '유산소 지구력 및 기능성 인터벌 트레이닝',
+        title: '유산소 & 하이록스 컨디셔닝',
+        desc: '천국의 계단 15~20분 · Zone 2 러닝 · 하이록스 인터벌',
         color: 'bg-teal-500',
         exercises: [
           {
@@ -706,7 +726,7 @@
             yt: '하이록스 월볼샷 자세'
           },
           {
-            id: 'hy2', name: '파워 스내치', weight: 40, reps: 6, sets: 4, increment: 2.5,
+            id: 'hy2', name: '바벨 파워 스내치', weight: 40, reps: 6, sets: 4, increment: 2.5,
             cues: ['바벨을 몸에 최대한 붙여서 수직으로 끌어올리기', '고관절 폭발적 신전 후 빠르게 바벨 아래로 들어가 캐치'],
             yt: '파워 스내치 자세'
           }
@@ -715,19 +735,20 @@
       REST: {
         badge: '휴식',
         title: '고정 휴식일 (회복 & 스트레칭)',
-        desc: '근성장을 위한 충분한 수면과 단백질 섭취',
+        desc: '근성장과 피로 회복을 위한 충분한 휴식 및 단백질 섭취',
         color: 'bg-slate-600',
         exercises: []
       }
     };
 
-    const STORAGE_KEY = 'fitlog_pro_state_v2';
+    const STORAGE_KEY = 'fitlog_pro_state_v3';
     const TODAY_STR = new Date().toISOString().split('T')[0];
 
+    // 월요일 휴무, 화-가슴, 수-등, 목-하체, 금-어깨+팔, 토-가슴/보완, 일-유산소/하체
     function getDefaultSplitForToday() {
-      const day = new Date().getDay(); // 0:일, 1:월(휴식), 2:화(하체), 3:수(어깨), 4:목(가슴), 5:금(등), 6:토(하체)
-      const map = { 1: 'REST', 2: 'LOWER', 3: 'SHOULDER', 4: 'CHEST', 5: 'BACK', 6: 'LOWER', 0: 'CHEST' };
-      return map[day] || 'LOWER';
+      const day = new Date().getDay(); // 0:일, 1:월(휴식), 2:화(가슴), 3:수(등), 4:목(하체), 5:금(어깨+팔), 6:토(가슴)
+      const map = { 1: 'REST', 2: 'CHEST', 3: 'BACK', 4: 'LOWER', 5: 'SHOULDER', 6: 'CHEST', 0: 'CARDIO' };
+      return map[day] || 'CHEST';
     }
 
     function buildInitialState() {
@@ -738,41 +759,108 @@
         setList: Array.from({ length: ex.sets }, () => ({ weight: ex.weight, reps: ex.reps, done: false }))
       }));
 
-      // 초기 샘플 과거 기록
-      const now = new Date();
-      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-      const sampleLogs = {
-        [`${ym}-02`]: {
-          date: `${ym}-02`, splitKey: 'LOWER', splitTitle: '하체 (Lower Body)', totalVolume: 7620,
-          exercises: routines.LOWER.exercises.map(e => ({
-            name: e.name,
-            sets: Array.from({ length: e.sets }, () => ({ weight: e.weight, reps: e.reps }))
-          })),
-          cardio: [{ type: '천국의 계단', duration: 20, detail: '레벨 8' }]
+      // 실제 구글 시트 '일별 운동 기록' (1주차~5주차) 데이터 반영
+      const historicalLogs = {
+        '2026-11-10': {
+          date: '2026-11-10', splitKey: 'CHEST', splitTitle: '1일차: 가슴 (Chest)', totalVolume: 448,
+          exercises: [{ name: '인클라인 덤벨 프레스', sets: [{ weight: 14, reps: 8 }, { weight: 14, reps: 8 }, { weight: 14, reps: 8 }, { weight: 14, reps: 8 }] }],
+          cardio: []
         },
-        [`${ym}-04`]: {
-          date: `${ym}-04`, splitKey: 'SHOULDER', splitTitle: '어깨 (Shoulder)', totalVolume: 2180,
-          exercises: routines.SHOULDER.exercises.map(e => ({
-            name: e.name,
-            sets: Array.from({ length: e.sets }, () => ({ weight: e.weight, reps: e.reps }))
-          })),
-          cardio: [{ type: '야외 러닝', duration: 30, detail: '5.2km' }]
+        '2026-11-12': {
+          date: '2026-11-12', splitKey: 'BACK', splitTitle: '2일차: 등 + 후면어깨', totalVolume: 6275,
+          exercises: [
+            { name: '풀업 + 어시스트 풀업', sets: [{ weight: 35, reps: 10 }, { weight: 35, reps: 10 }, { weight: 35, reps: 10 }, { weight: 35, reps: 10 }, { weight: 35, reps: 10 }, { weight: 35, reps: 10 }] },
+            { name: '바벨 로우(로우 머신)', sets: [{ weight: 20, reps: 15 }, { weight: 20, reps: 15 }, { weight: 20, reps: 15 }, { weight: 20, reps: 15 }] },
+            { name: '랫 풀다운', sets: [{ weight: 40, reps: 10 }, { weight: 40, reps: 10 }, { weight: 40, reps: 10 }, { weight: 40, reps: 10 }] },
+            { name: '시티드 케이블 로우', sets: [{ weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 15 }] },
+            { name: '페이스 풀(후면 어깨)', sets: [{ weight: 15, reps: 15 }, { weight: 15, reps: 15 }, { weight: 15, reps: 15 }] }
+          ],
+          cardio: []
         },
-        [`${ym}-06`]: {
-          date: `${ym}-06`, splitKey: 'CHEST', splitTitle: '가슴 (Chest)', totalVolume: 4740,
-          exercises: routines.CHEST.exercises.map(e => ({
-            name: e.name,
-            sets: Array.from({ length: e.sets }, () => ({ weight: e.weight, reps: e.reps }))
-          })),
-          cardio: [{ type: '천국의 계단', duration: 15, detail: '레벨 9' }]
+        '2026-11-14': {
+          date: '2026-11-14', splitKey: 'LOWER', splitTitle: '3일차: 하체 (Lower Body)', totalVolume: 7162,
+          exercises: [
+            { name: '바벨 백 스쿼트', sets: [{ weight: 65, reps: 8 }, { weight: 65, reps: 8 }, { weight: 65, reps: 8 }, { weight: 65, reps: 8 }] },
+            { name: '컨벤셔널 데드리프트', sets: [{ weight: 65, reps: 8 }, { weight: 65, reps: 8 }, { weight: 65, reps: 8 }, { weight: 65, reps: 8 }] },
+            { name: '머신 레그 프레스', sets: [{ weight: 57, reps: 12 }, { weight: 57, reps: 12 }, { weight: 57, reps: 12 }] },
+            { name: '라잉 레그 컬', sets: [{ weight: 25, reps: 13 }, { weight: 25, reps: 13 }, { weight: 25, reps: 12 }] },
+            { name: '스탠딩 카프 레이즈', sets: [{ weight: 0, reps: 13 }, { weight: 0, reps: 13 }, { weight: 0, reps: 13 }] }
+          ],
+          cardio: []
         },
-        [`${ym}-09`]: {
-          date: `${ym}-09`, splitKey: 'BACK', splitTitle: '등 (Back)', totalVolume: 4500,
-          exercises: routines.BACK.exercises.map(e => ({
-            name: e.name,
-            sets: Array.from({ length: e.sets }, () => ({ weight: e.weight, reps: e.reps }))
-          })),
-          cardio: [{ type: '하이록스 EMOM', duration: 20, detail: '월볼샷+스내치' }]
+        '2026-11-17': {
+          date: '2026-11-17', splitKey: 'CHEST', splitTitle: '1일차: 가슴 (Chest)', totalVolume: 490,
+          exercises: [{ name: '인클라인 덤벨 프레스', sets: [{ weight: 14, reps: 10 }, { weight: 14, reps: 9 }, { weight: 14, reps: 8 }, { weight: 14, reps: 8 }] }],
+          cardio: []
+        },
+        '2026-11-19': {
+          date: '2026-11-19', splitKey: 'BACK', splitTitle: '2일차: 등 + 후면어깨', totalVolume: 5980,
+          exercises: [
+            { name: '풀업 + 어시스트 풀업', sets: [{ weight: 0, reps: 6 }, { weight: 0, reps: 6 }, { weight: 0, reps: 4 }, { weight: 0, reps: 4 }, { weight: 35, reps: 10 }, { weight: 35, reps: 10 }, { weight: 35, reps: 10 }] },
+            { name: '바벨 로우(로우 머신)', sets: [{ weight: 20, reps: 15 }, { weight: 20, reps: 15 }, { weight: 20, reps: 15 }, { weight: 20, reps: 15 }] },
+            { name: '랫 풀다운', sets: [{ weight: 40, reps: 10 }, { weight: 40, reps: 10 }, { weight: 40, reps: 10 }, { weight: 40, reps: 10 }] },
+            { name: '시티드 케이블 로우', sets: [{ weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 15 }] },
+            { name: '덤벨 벤트오버 레터럴 레이즈', sets: [{ weight: 3, reps: 15 }, { weight: 3, reps: 15 }, { weight: 3, reps: 15 }, { weight: 3, reps: 15 }] }
+          ],
+          cardio: []
+        },
+        '2026-11-20': {
+          date: '2026-11-20', splitKey: 'LOWER', splitTitle: '3일차: 하체 (Lower Body)', totalVolume: 7905,
+          exercises: [
+            { name: '바벨 백 스쿼트', sets: [{ weight: 70, reps: 8 }, { weight: 70, reps: 8 }, { weight: 60, reps: 6 }, { weight: 60, reps: 6 }, { weight: 60, reps: 6 }] },
+            { name: '컨벤셔널 데드리프트', sets: [{ weight: 70, reps: 8 }, { weight: 70, reps: 8 }, { weight: 70, reps: 8 }, { weight: 70, reps: 8 }] },
+            { name: '머신 레그 프레스', sets: [{ weight: 65, reps: 12 }, { weight: 65, reps: 12 }, { weight: 65, reps: 12 }] },
+            { name: '라잉 레그 컬', sets: [{ weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 15 }] },
+            { name: '스탠딩 카프 레이즈', sets: [{ weight: 0, reps: 15 }, { weight: 0, reps: 12 }, { weight: 0, reps: 10 }] }
+          ],
+          cardio: []
+        },
+        '2026-11-21': {
+          date: '2026-11-21', splitKey: 'SHOULDER', splitTitle: '4일차: 어깨 + 팔', totalVolume: 2211,
+          exercises: [
+            { name: '시티드 덤벨 숄더 프레스', sets: [{ weight: 14, reps: 7 }, { weight: 12, reps: 8 }, { weight: 12, reps: 10 }, { weight: 12, reps: 9 }, { weight: 12, reps: 8 }] },
+            { name: '덤벨 사이드 레터럴 레이즈', sets: [{ weight: 6, reps: 11 }, { weight: 6, reps: 16 }, { weight: 6, reps: 17 }, { weight: 6, reps: 17 }, { weight: 6, reps: 17 }] },
+            { name: '케이블 푸시다운(삼두)', sets: [{ weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 4 }] }
+          ],
+          cardio: []
+        },
+        '2026-12-08': {
+          date: '2026-12-08', splitKey: 'CHEST', splitTitle: '1일차: 가슴 (Chest)', totalVolume: 2340,
+          exercises: [
+            { name: '인클라인 덤벨 프레스', sets: [{ weight: 14, reps: 10 }, { weight: 14, reps: 10 }, { weight: 14, reps: 9 }, { weight: 14, reps: 9 }] },
+            { name: '플랫 덤벨 벤치프레스', sets: [{ weight: 20, reps: 8 }, { weight: 20, reps: 8 }, { weight: 20, reps: 8 }, { weight: 20, reps: 8 }] },
+            { name: '펙 덱 플라이 (체스트 플라이)', sets: [{ weight: 40, reps: 12 }, { weight: 40, reps: 12 }, { weight: 40, reps: 12 }] }
+          ],
+          cardio: [{ type: '천국의 계단', duration: 15, detail: '5주차 유산소' }]
+        },
+        '2026-12-09': {
+          date: '2026-12-09', splitKey: 'BACK', splitTitle: '2일차: 등 + 후면어깨', totalVolume: 5120,
+          exercises: [
+            { name: '풀업 + 어시스트 풀업', sets: [{ weight: 0, reps: 7 }, { weight: 0, reps: 6 }, { weight: 0, reps: 5 }, { weight: 35, reps: 12 }, { weight: 35, reps: 11 }, { weight: 35, reps: 11 }] },
+            { name: '원암 덤벨 로우', sets: [{ weight: 20, reps: 12 }, { weight: 20, reps: 12 }, { weight: 20, reps: 12 }, { weight: 20, reps: 12 }] },
+            { name: '랫 풀다운', sets: [{ weight: 40, reps: 12 }, { weight: 40, reps: 12 }, { weight: 40, reps: 12 }, { weight: 40, reps: 10 }] },
+            { name: '시티드 케이블 로우', sets: [{ weight: 30, reps: 15 }, { weight: 30, reps: 15 }, { weight: 30, reps: 15 }, { weight: 30, reps: 15 }] }
+          ],
+          cardio: []
+        },
+        '2026-12-12': {
+          date: '2026-12-12', splitKey: 'SHOULDER', splitTitle: '4일차: 어깨 + 팔', totalVolume: 2650,
+          exercises: [
+            { name: '시티드 덤벨 숄더 프레스', sets: [{ weight: 14, reps: 8 }, { weight: 14, reps: 8 }, { weight: 12, reps: 10 }, { weight: 12, reps: 10 }] },
+            { name: '덤벨 사이드 레터럴 레이즈', sets: [{ weight: 7, reps: 14 }, { weight: 7, reps: 14 }, { weight: 6, reps: 16 }, { weight: 6, reps: 16 }] },
+            { name: '케이블 푸시다운(삼두)', sets: [{ weight: 25, reps: 15 }, { weight: 25, reps: 15 }, { weight: 25, reps: 14 }, { weight: 25, reps: 12 }] }
+          ],
+          cardio: []
+        },
+        '2026-12-14': {
+          date: '2026-12-14', splitKey: 'LOWER', splitTitle: '3일차: 하체 (Lower Body)', totalVolume: 6110,
+          exercises: [
+            { name: '바벨 백 스쿼트', sets: [{ weight: 60, reps: 8 }, { weight: 60, reps: 8 }, { weight: 60, reps: 8 }] },
+            { name: '컨벤셔널 데드리프트', sets: [{ weight: 90, reps: 4 }, { weight: 80, reps: 5 }, { weight: 80, reps: 5 }, { weight: 80, reps: 5 }] },
+            { name: '머신 레그 프레스', sets: [{ weight: 80, reps: 14 }, { weight: 80, reps: 14 }, { weight: 80, reps: 13 }] },
+            { name: '라잉 레그 컬', sets: [{ weight: 30, reps: 12 }, { weight: 30, reps: 12 }, { weight: 30, reps: 12 }] }
+          ],
+          cardio: []
         }
       };
 
@@ -782,14 +870,14 @@
         todayExercises,
         todayCardio: [],
         todayCompleted: false,
-        proteinGoal: 140,
+        proteinGoal: 150,
         proteinLogs: {},
         routines,
-        workoutLogs: sampleLogs,
+        workoutLogs: historicalLogs,
         inBodyRecords: [
-          { date: '2026-11-15', weight: 77.6, muscle: 32.9, fat: 19.2 },
-          { date: '2026-12-01', weight: 77.2, muscle: 33.1, fat: 18.8 },
-          { date: '2026-12-15', weight: 77.0, muscle: 33.2, fat: 18.5 }
+          { date: '2026-11-10', weight: 77.6, muscle: 32.9, fat: 19.2 },
+          { date: '2026-11-28', weight: 77.2, muscle: 33.1, fat: 18.8 },
+          { date: '2026-12-11', weight: 77.0, muscle: 33.2, fat: 18.5 }
         ]
       };
     }
@@ -857,7 +945,7 @@
 
     // ==================== 오늘 탭 렌더링 ====================
     function renderTodayTab() {
-      const def = appState.routines[appState.todaySplit] || SPLIT_DEFINITIONS.LOWER;
+      const def = appState.routines[appState.todaySplit] || SPLIT_DEFINITIONS.CHEST;
       document.getElementById('today-split-title').textContent = def.title;
       document.getElementById('today-split-desc').textContent = def.desc;
 
@@ -880,7 +968,7 @@
       if (logs.length === 0) {
         chipsEl.innerHTML = '<span>오늘 기록 없음</span>';
       } else {
-        chipsEl.innerHTML = logs.map((l, idx) =>
+        chipsEl.innerHTML = logs.map(l =>
           `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700/60">${l.label} +${l.grams}g</span>`
         ).join('');
       }
@@ -945,7 +1033,7 @@
 
     // ==================== 운동 탭 렌더링 ====================
     function renderWorkoutTab() {
-      const def = appState.routines[appState.todaySplit] || SPLIT_DEFINITIONS.LOWER;
+      const def = appState.routines[appState.todaySplit] || SPLIT_DEFINITIONS.CHEST;
       document.getElementById('workout-badge').textContent = def.badge;
       document.getElementById('workout-title').textContent = def.title;
 
@@ -1063,7 +1151,7 @@
 
     function addCardioLog() {
       const type = document.getElementById('cardio-type').value;
-      const duration = Number(document.getElementById('cardio-duration').value) || 20;
+      const duration = Number(document.getElementById('cardio-duration').value) || 15;
       const detail = document.getElementById('cardio-detail').value.trim() || '완료';
       appState.todayCardio.push({ type, duration, detail });
       document.getElementById('cardio-duration').value = '';
@@ -1109,7 +1197,6 @@
         };
       });
 
-      // 점진적 과부하 계산 (최초 완료 시에만 목표치 상향)
       if (isFirstCompletion && appState.routines[appState.todaySplit]) {
         const routineList = appState.routines[appState.todaySplit].exercises;
         appState.todayExercises.forEach(ex => {
@@ -1125,7 +1212,7 @@
         });
       }
 
-      const def = appState.routines[appState.todaySplit] || SPLIT_DEFINITIONS.LOWER;
+      const def = appState.routines[appState.todaySplit] || SPLIT_DEFINITIONS.CHEST;
       appState.workoutLogs[TODAY_STR] = {
         date: TODAY_STR,
         splitKey: appState.todaySplit,
@@ -1165,10 +1252,10 @@
       }
 
       const dotColors = {
-        LOWER: 'bg-indigo-500',
-        SHOULDER: 'bg-amber-500',
         CHEST: 'bg-rose-500',
         BACK: 'bg-emerald-500',
+        LOWER: 'bg-indigo-500',
+        SHOULDER: 'bg-amber-500',
         CARDIO: 'bg-teal-400',
         REST: 'bg-slate-600'
       };
@@ -1219,9 +1306,9 @@
           ? `${sets[0].weight}kg × ${sets[0].reps}회 × ${sets.length}세트`
           : sets.map((s, idx) => `${idx + 1}세트 ${s.weight}kg×${s.reps}회`).join(' · ');
         return `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/50">
-            <span class="font-semibold text-slate-200">${ex.name}</span>
-            <span class="text-emerald-300 font-semibold">${setSummary}</span>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/50 gap-2">
+            <span class="font-semibold text-slate-200 shrink-0">${ex.name}</span>
+            <span class="text-emerald-300 font-semibold text-right">${setSummary}</span>
           </div>
         `;
       }).join('');
@@ -1273,7 +1360,7 @@
       const log = appState.workoutLogs[selectedCalDate];
       document.getElementById('cal-edit-title').textContent = `${selectedCalDate} 기록 편집`;
       const splitSelect = document.getElementById('cal-edit-split');
-      splitSelect.value = log ? log.splitKey : 'LOWER';
+      splitSelect.value = log ? log.splitKey : 'CHEST';
       document.getElementById('cal-delete-btn').style.display = log ? 'block' : 'none';
 
       if (log) {
@@ -1358,7 +1445,7 @@
 
     function saveCalendarEdit() {
       const splitKey = document.getElementById('cal-edit-split').value;
-      const def = SPLIT_DEFINITIONS[splitKey] || SPLIT_DEFINITIONS.LOWER;
+      const def = SPLIT_DEFINITIONS[splitKey] || SPLIT_DEFINITIONS.CHEST;
       let totalVolume = 0;
       calEditExercisesTemp.forEach(ex => {
         ex.sets.forEach(s => { totalVolume += (Number(s.weight) || 0) * (Number(s.reps) || 0); });
@@ -1400,7 +1487,7 @@
       }
 
       const historyEl = document.getElementById('inbody-history-list');
-      historyEl.innerHTML = [...list].reverse().map((r, idx) => `
+      historyEl.innerHTML = [...list].reverse().map(r => `
         <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/50 text-xs">
           <span class="text-slate-400">${r.date}</span>
           <span class="font-semibold text-white">체중 ${r.weight}kg · <span class="text-emerald-400">골격근 ${r.muscle}kg</span> · 체지방 ${r.fat}%</span>
@@ -1524,7 +1611,6 @@
       renderAll();
     }
 
-    // 타이머 로직
     let timerInterval = null;
     let timerMode = 'REST';
     let timerSeconds = 90;
@@ -1637,7 +1723,6 @@
       updateTimerDisplay();
     }
 
-    // 백업 / 복원
     function openBackupModal() {
       document.getElementById('backup-modal').classList.remove('hidden');
     }
