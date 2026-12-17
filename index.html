@@ -11,9 +11,12 @@
   <title>FitLog Pro - 4분할 루틴 & 인바디 트래커</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <!-- Firebase Compat SDK (실시간 클라우드 동기화용) -->
+  <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- QR 스캔(jsQR) & 결과지 OCR(Tesseract.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -145,7 +148,7 @@
           <input id="cardio-duration" type="number" placeholder="시간(분)" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white" />
           <input id="cardio-detail" type="text" placeholder="메모(예: 3.5km)" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white" />
         </div>
-        <button onclick="addCardioLog()" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-semibold text-teal-300 border border-teal-500/30">+ 유산소 기록 추가</button>
+        <button onclick="addCardioLog()" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-semibold text-sky-300 border border-sky-500/30">+ 유산소 기록 추가</button>
         <div id="today-cardio-list" class="space-y-1.5"></div>
       </div>
 
@@ -179,17 +182,18 @@
           <div class="text-rose-400">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-indigo-400">토</div>
         </div>
         <div id="calendar-grid" class="grid grid-cols-7 gap-1"></div>
+        <!-- 유산소 색상을 하늘색(sky-400)으로 분리 -->
         <div class="mt-3 pt-2.5 border-t border-slate-800 flex flex-wrap gap-2 text-[10px] text-slate-400">
           <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-rose-500 inline-block"></i>가슴</span>
           <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></i>등+후면</span>
           <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-indigo-500 inline-block"></i>하체</span>
           <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-amber-500 inline-block"></i>어깨+팔</span>
-          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-teal-400 inline-block"></i>유산소</span>
+          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-sky-400 inline-block"></i>유산소</span>
           <span class="flex items-center gap-1 ml-auto"><i class="w-3 h-1 rounded-full bg-emerald-400 inline-block"></i>단백질 달성</span>
         </div>
       </div>
 
-      <!-- 선택 날짜 상세 (운동 + 단백질) -->
+      <!-- 선택 날짜 상세 -->
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
         <div class="flex items-center justify-between mb-2">
           <h3 id="cal-detail-date" class="text-sm font-bold text-white"></h3>
@@ -199,7 +203,7 @@
         <div id="cal-detail-body" class="text-xs text-slate-400"></div>
       </div>
 
-      <!-- 핵심 종목별 중량/횟수 성장 그래프 -->
+      <!-- 핵심 종목별 성장 그래프 -->
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -238,34 +242,79 @@
     <!-- 4. 인바디 탭 -->
     <section id="tab-inbody" class="tab-content hidden space-y-4">
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
-        <h2 class="text-base font-bold text-white">⚖️ 인바디 체성분 추이 (174.5cm)</h2>
-        <p class="text-[11px] text-slate-400 mb-3">목표: 린매스업 (골격근 36kg+ · 체지방 15%대)</p>
-        <div class="grid grid-cols-3 gap-2 mb-4">
-          <div class="p-2.5 rounded-xl bg-slate-800/70"><div class="text-[10px] text-slate-400">체중</div><div id="inbody-latest-weight" class="text-base font-bold text-white"></div></div>
-          <div class="p-2.5 rounded-xl bg-slate-800/70"><div class="text-[10px] text-slate-400">골격근량</div><div id="inbody-latest-muscle" class="text-base font-bold text-emerald-400"></div></div>
-          <div class="p-2.5 rounded-xl bg-slate-800/70"><div class="text-[10px] text-slate-400">체지방률</div><div id="inbody-latest-fat" class="text-base font-bold text-amber-400"></div></div>
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="text-base font-bold text-white">⚖️ 인바디 체성분 추이 (174.5cm)</h2>
+          <span class="text-[10px] text-indigo-300">그래프 터치로 수치 확인</span>
         </div>
+        <p class="text-[11px] text-slate-400 mb-3">목표: 린매스업 (골격근 36kg+ · 체지방 15%대)</p>
+
+        <div class="grid grid-cols-3 gap-2 mb-3">
+          <div class="p-2.5 rounded-xl bg-slate-800/70"><div class="text-[10px] text-slate-400">최근 체중</div><div id="inbody-latest-weight" class="text-base font-bold text-white"></div></div>
+          <div class="p-2.5 rounded-xl bg-slate-800/70"><div class="text-[10px] text-slate-400">최근 골격근량</div><div id="inbody-latest-muscle" class="text-base font-bold text-emerald-400"></div></div>
+          <div class="p-2.5 rounded-xl bg-slate-800/70"><div class="text-[10px] text-slate-400">최근 체지방률</div><div id="inbody-latest-fat" class="text-base font-bold text-amber-400"></div></div>
+        </div>
+
+        <!-- 선택한 트렌드 지점 상세 수치 배너 -->
+        <div id="inbody-point-detail" class="mb-2.5 p-2.5 rounded-xl bg-indigo-950/50 border border-indigo-500/30 text-xs flex flex-wrap items-center justify-between gap-1.5"></div>
+
         <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800">
-          <svg id="inbody-chart" viewBox="0 0 320 130" class="w-full h-32 overflow-visible"></svg>
+          <svg id="inbody-chart" viewBox="0 0 320 140" class="w-full h-36 overflow-visible select-none"></svg>
           <div class="flex justify-center gap-4 mt-2 text-[10px] text-slate-400">
             <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 bg-indigo-400 inline-block"></i>체중</span>
             <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 bg-emerald-400 inline-block"></i>골격근량</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 bg-amber-400 inline-block"></i>체지방률</span>
           </div>
         </div>
       </div>
 
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
-        <h3 class="text-sm font-bold text-white">➕ 새 인바디 측정 기록</h3>
-        <div class="grid grid-cols-3 gap-2">
-          <input id="inbody-input-weight" type="number" step="0.1" placeholder="체중(kg)" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white" />
-          <input id="inbody-input-muscle" type="number" step="0.1" placeholder="골격근(kg)" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white" />
-          <input id="inbody-input-fat" type="number" step="0.1" placeholder="체지방(%)" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white" />
+      <!-- 인바디 스캔 & 수동 기록 -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">➕ 새 인바디 기록 · 자동 스캔</h3>
+        </div>
+
+        <!-- 결과지 OCR / QR 스캔 버튼 -->
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="triggerInBodyPhotoScan()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-200 text-xs font-bold active:scale-95 transition">
+            <span>📄</span><span>결과지 사진 스캔</span>
+          </button>
+          <button onclick="openQrScannerModal()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-200 text-xs font-bold active:scale-95 transition">
+            <span>📱</span><span>QR 코드 스캔</span>
+          </button>
+        </div>
+        <input id="inbody-ocr-input" type="file" accept="image/*" class="hidden" onchange="handleInBodyPhotoUpload(event)" />
+
+        <!-- 스캔 진행/결과 알림 박스 -->
+        <div id="inbody-scan-status" class="hidden p-2.5 rounded-xl text-xs"></div>
+
+        <div class="grid grid-cols-4 gap-1.5">
+          <div class="col-span-4">
+            <label class="text-[10px] text-slate-400 block mb-1">측정 날짜</label>
+            <input id="inbody-input-date" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white" />
+          </div>
+          <div class="col-span-4 grid grid-cols-3 gap-2">
+            <div>
+              <label class="text-[10px] text-slate-400 block mb-1">체중 (kg)</label>
+              <input id="inbody-input-weight" type="number" step="0.1" placeholder="78.2" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400 block mb-1">골격근 (kg)</label>
+              <input id="inbody-input-muscle" type="number" step="0.1" placeholder="35.6" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400 block mb-1">체지방 (%)</label>
+              <input id="inbody-input-fat" type="number" step="0.1" placeholder="19.8" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white" />
+            </div>
+          </div>
         </div>
         <button onclick="saveInBodyRecord()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">인바디 저장</button>
       </div>
 
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
-        <h3 class="text-sm font-bold text-white mb-2">측정 히스토리</h3>
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-bold text-white">측정 히스토리</h3>
+          <span class="text-[10px] text-slate-400">행 터치 시 그래프 선택</span>
+        </div>
         <div id="inbody-history-list" class="space-y-1.5"></div>
       </div>
     </section>
@@ -280,6 +329,30 @@
       <button onclick="switchTab('inbody')" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-500" data-tab="inbody"><span class="text-lg">📊</span><span class="text-[10px] font-semibold">인바디</span></button>
     </div>
   </nav>
+
+  <!-- 모달: QR 코드 실시간 스캐너 -->
+  <div id="qr-scanner-modal" class="fixed inset-0 z-50 hidden bg-black/80 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-5 space-y-3.5">
+      <div class="flex justify-between items-center">
+        <div>
+          <h3 class="text-base font-bold text-white">📱 인바디 QR 코드 스캔</h3>
+          <p class="text-[11px] text-slate-400">결과지의 QR 코드를 네모 칸 안에 맞춰주세요</p>
+        </div>
+        <button onclick="closeQrScannerModal()" class="p-1.5 rounded-xl bg-slate-800 text-slate-400">✕</button>
+      </div>
+      <div class="relative rounded-2xl overflow-hidden bg-black aspect-square max-h-72 mx-auto border border-slate-700 flex items-center justify-center">
+        <video id="qr-video" playsinline muted class="w-full h-full object-cover"></video>
+        <div class="absolute inset-10 border-2 border-sky-400/80 rounded-2xl pointer-events-none shadow-[0_0_0_999px_rgba(0,0,0,0.45)]"></div>
+        <div id="qr-camera-msg" class="absolute bottom-3 inset-x-3 text-center text-[11px] text-white bg-black/60 rounded-lg py-1 px-2">카메라 준비 중...</div>
+      </div>
+      <canvas id="qr-canvas" class="hidden"></canvas>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="triggerQrImageFallback()" class="py-2.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold">🖼️ QR 사진에서 읽기</button>
+        <button onclick="closeQrScannerModal(); triggerInBodyPhotoScan();" class="py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">📄 결과지 OCR로 전환</button>
+      </div>
+      <input id="qr-file-input" type="file" accept="image/*" class="hidden" onchange="handleQrImageFile(event)" />
+    </div>
+  </div>
 
   <!-- 모달: 단백질 프리셋 & 목표 편집 -->
   <div id="protein-edit-modal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-end sm:items-center justify-center p-4">
@@ -356,7 +429,7 @@
         <button onclick="closeModal('timer-modal')" class="p-1.5 rounded-xl bg-slate-800 text-slate-400">✕</button>
       </div>
       <div class="text-center py-4 bg-slate-950/70 rounded-2xl">
-        <div id="timer-round-badge" class="hidden text-xs font-bold text-teal-400 mb-1">ROUND 1 / 10</div>
+        <div id="timer-round-badge" class="hidden text-xs font-bold text-sky-400 mb-1">ROUND 1 / 10</div>
         <div id="timer-display" class="text-5xl font-black text-white font-mono">01:30</div>
       </div>
       <div id="timer-rest-presets" class="grid grid-cols-4 gap-2">
@@ -366,8 +439,8 @@
         <button onclick="setRestSeconds(180)" class="py-2 rounded-xl bg-slate-800 text-xs">3분</button>
       </div>
       <div id="timer-emom-presets" class="hidden grid grid-cols-2 gap-2">
-        <button onclick="setupEmom(60,10)" class="py-2 rounded-xl bg-slate-800 text-xs text-teal-300">EMOM (1분×10R)</button>
-        <button onclick="setupEmom(120,8)" class="py-2 rounded-xl bg-slate-800 text-xs text-teal-300">E2MOM (2분×8R)</button>
+        <button onclick="setupEmom(60,10)" class="py-2 rounded-xl bg-slate-800 text-xs text-sky-300">EMOM (1분×10R)</button>
+        <button onclick="setupEmom(120,8)" class="py-2 rounded-xl bg-slate-800 text-xs text-sky-300">E2MOM (2분×8R)</button>
       </div>
       <div class="grid grid-cols-2 gap-2">
         <button id="timer-start-btn" onclick="toggleTimer()" class="py-3 rounded-2xl bg-indigo-600 text-white font-bold text-xs">▶ 시작</button>
@@ -376,7 +449,7 @@
     </div>
   </div>
 
-  <!-- 모달: 달력 기록 편집 (운동 + 단백질) -->
+  <!-- 모달: 달력 기록 편집 -->
   <div id="calendar-edit-modal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-end sm:items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[88vh] overflow-y-auto">
       <div class="flex justify-between items-center">
@@ -424,13 +497,12 @@
         <button onclick="closeModal('backup-modal')" class="p-1.5 rounded-xl bg-slate-800 text-slate-400">✕</button>
       </div>
 
-      <!-- Firebase 실시간 동기화 설정 -->
       <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-indigo-500/30 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-indigo-300">Firebase Firestore 실시간 동기화</span>
           <span id="fb-modal-status" class="text-[10px] font-semibold text-slate-400">미연결</span>
         </div>
-        <p class="text-[11px] text-slate-400">Firebase 콘솔의 <code class="text-indigo-300">firebaseConfig</code> 코드 블록을 그대로 붙여넣고 폰·PC에 같은 동기화 ID를 입력하면 실시간 연동됩니다.</p>
+        <p class="text-[11px] text-slate-400">Firebase 콘솔의 <code class="text-indigo-300">firebaseConfig</code> 코드를 그대로 붙여넣고 폰·PC에 같은 동기화 ID를 입력하면 실시간 연동됩니다.</p>
         <input id="fb-sync-id" type="text" placeholder="동기화 ID (예: seunghyun-fitlog)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
         <textarea id="fb-config-input" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-[11px] font-mono text-slate-200"></textarea>
         <div class="grid grid-cols-2 gap-2">
@@ -443,7 +515,6 @@
         </div>
       </div>
 
-      <!-- JSON 백업 & 초기화 -->
       <div class="space-y-2 pt-1">
         <button onclick="exportBackupJson()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs">📥 백업 파일(.json) 다운로드</button>
         <div>
@@ -781,11 +852,7 @@
     })();
 
     // ==================== Firebase Firestore 실시간 동기화 ====================
-    let fbDb = null;
-    let fbDocRef = null;
-    let fbUnsub = null;
-    let pushDebounce = null;
-    let isApplyingRemote = false;
+    let fbDb = null, fbDocRef = null, fbUnsub = null, pushDebounce = null, isApplyingRemote = false;
 
     function updateSyncUI(stateType, text) {
       const badge = document.getElementById('sync-status-badge');
@@ -797,10 +864,7 @@
         connected: 'bg-emerald-500/20 text-emerald-300',
         error: 'bg-rose-500/20 text-rose-300'
       };
-      if (badge) {
-        badge.className = `px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${styles[stateType] || styles.local}`;
-        badge.textContent = text;
-      }
+      if (badge) { badge.className = `px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${styles[stateType] || styles.local}`; badge.textContent = text; }
       if (modalStatus) modalStatus.textContent = text;
       if (manualBox) manualBox.classList.toggle('hidden', stateType !== 'connected');
     }
@@ -809,12 +873,11 @@
       const cleaned = raw.trim();
       if (!cleaned) return null;
       try { return JSON.parse(cleaned); } catch {}
-      // JS 객체 리터럴 형식(const firebaseConfig = { ... })도 자동 파싱
       const match = cleaned.match(/\{[\s\S]*\}/);
       if (!match) return null;
       const jsonLike = match[0]
         .replace(/\/\/.*$/gm, '')
-        .replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":')
+        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
         .replace(/'/g, '"')
         .replace(/,\s*}/g, '}');
       return JSON.parse(jsonLike);
@@ -823,27 +886,17 @@
     function initFirebaseFromStorage() {
       try {
         const saved = JSON.parse(localStorage.getItem(FB_CONF_KEY) || 'null');
-        if (!saved || !saved.config || !saved.syncId) {
-          updateSyncUI('local', '로컬');
-          return;
-        }
+        if (!saved || !saved.config || !saved.syncId) { updateSyncUI('local', '로컬'); return; }
         connectFirebase(saved.config, saved.syncId, false);
-      } catch {
-        updateSyncUI('local', '로컬');
-      }
+      } catch { updateSyncUI('local', '로컬'); }
     }
 
     function connectFirebase(config, syncId, showToast = false) {
-      if (typeof firebase === 'undefined') {
-        updateSyncUI('error', 'SDK 오류');
-        return;
-      }
+      if (typeof firebase === 'undefined') { updateSyncUI('error', 'SDK 오류'); return; }
       try {
         if (fbUnsub) { fbUnsub(); fbUnsub = null; }
-        let app;
         const appName = 'fitlog_' + (config.projectId || 'default');
-        const existing = firebase.apps.find(a => a.name === appName);
-        app = existing || firebase.initializeApp(config, appName);
+        const app = firebase.apps.find(a => a.name === appName) || firebase.initializeApp(config, appName);
         fbDb = app.firestore();
         fbDocRef = fbDb.collection('fitlog_pro_sync').doc(syncId);
         updateSyncUI('syncing', '연결중...');
@@ -864,13 +917,9 @@
             }
             updateSyncUI('connected', '☁️ 동기화');
           } else {
-            // 클라우드에 아직 문서가 없으면 현재 로컬 데이터 업로드
             pushStateToCloud();
           }
-        }, (err) => {
-          console.error(err);
-          updateSyncUI('error', '권한/연결 오류');
-        });
+        }, () => updateSyncUI('error', '권한/연결 오류'));
 
         if (showToast) alert('Firebase 클라우드 실시간 동기화가 연결되었습니다!');
       } catch (e) {
@@ -882,14 +931,9 @@
     function pushStateToCloud() {
       if (!fbDocRef || isApplyingRemote) return;
       updateSyncUI('syncing', '저장중...');
-      fbDocRef.set({
-        updatedAt: appState.updatedAt,
-        payload: JSON.stringify(appState)
-      }).then(() => {
-        updateSyncUI('connected', '☁️ 동기화');
-      }).catch(() => {
-        updateSyncUI('error', '동기화 실패');
-      });
+      fbDocRef.set({ updatedAt: appState.updatedAt, payload: JSON.stringify(appState) })
+        .then(() => updateSyncUI('connected', '☁️ 동기화'))
+        .catch(() => updateSyncUI('error', '동기화 실패'));
     }
 
     function saveAndConnectFirebase() {
@@ -897,15 +941,10 @@
       const rawCfg = document.getElementById('fb-config-input').value;
       try {
         const cfg = parseFirebaseConfigText(rawCfg);
-        if (!cfg || !cfg.apiKey || !cfg.projectId) {
-          alert('apiKey와 projectId가 포함된 올바른 firebaseConfig를 입력해 주세요.');
-          return;
-        }
+        if (!cfg || !cfg.apiKey || !cfg.projectId) { alert('apiKey와 projectId가 포함된 firebaseConfig를 입력해 주세요.'); return; }
         localStorage.setItem(FB_CONF_KEY, JSON.stringify({ config: cfg, syncId }));
         connectFirebase(cfg, syncId, true);
-      } catch (e) {
-        alert('설정 파싱 실패: Firebase 콘솔의 { apiKey: ... } 부분을 그대로 붙여넣어 주세요.');
-      }
+      } catch { alert('설정 파싱 실패: 올바른 JSON 또는 firebaseConfig 객체를 붙여넣어 주세요.'); }
     }
 
     function disconnectFirebase() {
@@ -913,7 +952,7 @@
       fbDocRef = null;
       localStorage.removeItem(FB_CONF_KEY);
       updateSyncUI('local', '로컬');
-      alert('클라우드 연결이 해제되었습니다. (로컬 데이터는 유지됩니다)');
+      alert('클라우드 연결이 해제되었습니다.');
     }
 
     function forcePushCloud() {
@@ -921,7 +960,7 @@
       appState.updatedAt = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       pushStateToCloud();
-      alert('현재 기기 데이터를 클라우드에 덮어썼습니다.');
+      alert('현재 기기 데이터를 클라우드에 업로드했습니다.');
     }
 
     function forcePullCloud() {
@@ -934,10 +973,8 @@
           renderAll();
           isApplyingRemote = false;
           alert('클라우드 최신 데이터를 불러왔습니다!');
-        } else {
-          alert('클라우드에 저장된 데이터가 아직 없습니다.');
-        }
-      }).catch(() => alert('불러오기 실패: 네트워크 또는 Firestore 규칙을 확인하세요.'));
+        } else { alert('클라우드에 저장된 데이터가 없습니다.'); }
+      }).catch(() => alert('불러오기 실패: 네트워크 또는 규칙을 확인하세요.'));
     }
 
     function saveState() {
@@ -954,22 +991,20 @@
     let selectedCalDate = TODAY_STR;
     let calEditExercisesTemp = [];
     let selectedGrowthExercise = '';
+    let selectedInBodyIdx = -1;
 
     function init() {
       const days = ['일','월','화','수','목','금','토'];
       const d = new Date();
       document.getElementById('header-date').textContent = `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+      const dateInput = document.getElementById('inbody-input-date');
+      if (dateInput) dateInput.value = TODAY_STR;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       renderAll();
       initFirebaseFromStorage();
     }
 
-    function renderAll() {
-      renderTodayTab();
-      renderWorkoutTab();
-      renderCalendarTab();
-      renderInBodyTab();
-    }
+    function renderAll() { renderTodayTab(); renderWorkoutTab(); renderCalendarTab(); renderInBodyTab(); }
 
     function switchTab(tab) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
@@ -986,7 +1021,7 @@
       return (appState.proteinLogs[dateStr] || []).reduce((a, b) => a + (Number(b.grams) || 0), 0);
     }
 
-    // ==================== 오늘 탭 ====================
+    // ==================== 1. 오늘 탭 (요청 2번: 12kg×11회×4세트 표기 반영) ====================
     function renderTodayTab() {
       const def = appState.routines[appState.todaySplit] || SPLIT_DEFINITIONS.CHEST;
       document.getElementById('today-split-title').textContent = def.title;
@@ -1011,7 +1046,7 @@
       ).join('');
 
       document.getElementById('protein-log-chips').innerHTML = pLogs.length
-        ? pLogs.map((l, idx) => `<button onclick="removeProteinLogItem(${idx})" title="클릭하여 삭제" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-rose-950/60 text-slate-300">${l.label} +${l.grams}g ✕</button>`).join('')
+        ? pLogs.map((l, idx) => `<button onclick="removeProteinLogItem(${idx})" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-rose-950/60 text-slate-300">${l.label} +${l.grams}g ✕</button>`).join('')
         : '<span>오늘 기록 없음</span>';
 
       const preview = document.getElementById('today-preview-list');
@@ -1025,13 +1060,15 @@
         for (const d of pastDates) {
           const f = (appState.workoutLogs[d].exercises || []).find(i => i.name === ex.name || i.name.includes(ex.name.split(' ')[0]));
           if (f && f.sets?.length) {
-            prev = `직전(${d.slice(5)}): ${f.sets[0].weight}kg×${f.sets[0].reps}회×${f.sets.length}셋`;
+            const pw = f.sets[0].weight > 0 ? `${f.sets[0].weight}kg` : '맨몸';
+            prev = `직전(${d.slice(5)}): ${pw}×${f.sets[0].reps}회×${f.sets.length}세트`;
             break;
           }
         }
-        return `<div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-800/60">
-          <div><div class="text-xs font-bold text-slate-200">${ex.name}</div><div class="text-[10px] text-slate-400">${prev}</div></div>
-          <span class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">${ex.weight > 0 ? ex.weight+'kg' : '맨몸'}×${ex.reps}×${ex.setList.length}</span>
+        const tw = ex.weight > 0 ? `${ex.weight}kg` : '맨몸';
+        return `<div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-800/60 gap-2">
+          <div class="min-w-0"><div class="text-xs font-bold text-slate-200 truncate">${ex.name}</div><div class="text-[10px] text-slate-400">${prev}</div></div>
+          <span class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-[11px] font-bold shrink-0">${tw}×${ex.reps}회×${ex.setList.length}세트</span>
         </div>`;
       }).join('');
     }
@@ -1050,7 +1087,6 @@
       appState.proteinLogs[TODAY_STR].push({ grams: Number(grams) || 0, label });
       saveState(); renderTodayTab();
     }
-
     function addQuickProtein() {
       const label = document.getElementById('quick-protein-label').value.trim() || '직접 입력';
       const grams = Number(document.getElementById('quick-protein-grams').value);
@@ -1059,34 +1095,21 @@
       document.getElementById('quick-protein-label').value = '';
       document.getElementById('quick-protein-grams').value = '';
     }
-
-    function removeProteinLogItem(idx) {
-      if (!appState.proteinLogs[TODAY_STR]) return;
-      appState.proteinLogs[TODAY_STR].splice(idx, 1);
-      saveState(); renderTodayTab();
-    }
-
+    function removeProteinLogItem(idx) { appState.proteinLogs[TODAY_STR]?.splice(idx, 1); saveState(); renderTodayTab(); }
     function resetTodayProtein() { appState.proteinLogs[TODAY_STR] = []; saveState(); renderTodayTab(); }
 
-    // 단백질 프리셋 편집 모달
     function openProteinEditModal() {
       document.getElementById('edit-protein-goal').value = appState.proteinGoal;
       renderProteinPresetsEditList();
       document.getElementById('protein-edit-modal').classList.remove('hidden');
     }
-
     function renderProteinPresetsEditList() {
       document.getElementById('protein-presets-edit-list').innerHTML = (appState.proteinPresets || []).map((p, i) => `
         <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-800/80 text-xs">
           <span class="truncate">${p.label}</span>
-          <div class="flex items-center gap-2 shrink-0">
-            <strong class="text-emerald-400">+${p.grams}g</strong>
-            <button onclick="deleteProteinPreset(${i})" class="text-rose-400 px-1">✕</button>
-          </div>
-        </div>
-      `).join('');
+          <div class="flex items-center gap-2 shrink-0"><strong class="text-emerald-400">+${p.grams}g</strong><button onclick="deleteProteinPreset(${i})" class="text-rose-400 px-1">✕</button></div>
+        </div>`).join('');
     }
-
     function addProteinPreset() {
       const label = document.getElementById('new-preset-label').value.trim();
       const grams = Number(document.getElementById('new-preset-grams').value);
@@ -1096,19 +1119,14 @@
       document.getElementById('new-preset-grams').value = '';
       saveState(); renderProteinPresetsEditList(); renderTodayTab();
     }
-
-    function deleteProteinPreset(idx) {
-      appState.proteinPresets.splice(idx, 1);
-      saveState(); renderProteinPresetsEditList(); renderTodayTab();
-    }
-
+    function deleteProteinPreset(idx) { appState.proteinPresets.splice(idx, 1); saveState(); renderProteinPresetsEditList(); renderTodayTab(); }
     function saveProteinGoalAndClose() {
       const g = Number(document.getElementById('edit-protein-goal').value);
       if (g >= 50) appState.proteinGoal = g;
       saveState(); closeModal('protein-edit-modal'); renderAll();
     }
 
-    // ==================== 운동 탭 ====================
+    // ==================== 2. 운동 탭 ====================
     function renderWorkoutTab() {
       const def = appState.routines[appState.todaySplit] || SPLIT_DEFINITIONS.CHEST;
       document.getElementById('workout-badge').textContent = def.badge;
@@ -1138,7 +1156,7 @@
           <div class="space-y-1.5">
             ${ex.setList.map((s, si) => `
               <div class="flex justify-between items-center px-3 py-1.5 rounded-xl ${s.done ? 'bg-emerald-950/40 border border-emerald-500/30' : 'bg-slate-800/70'}">
-                <span class="text-xs text-slate-400 w-10">${si+1}셋</span>
+                <span class="text-xs text-slate-400 w-10">${si+1}세트</span>
                 <div class="flex items-center gap-1"><input type="number" step="2.5" value="${s.weight}" onchange="updateSetField(${ei},${si},'weight',this.value)" class="w-14 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-center text-xs font-bold text-white" /><span class="text-[11px] text-slate-400">kg</span></div>
                 <div class="flex items-center gap-1"><input type="number" value="${s.reps}" onchange="updateSetField(${ei},${si},'reps',this.value)" class="w-12 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-center text-xs font-bold text-white" /><span class="text-[11px] text-slate-400">회</span></div>
                 <button onclick="toggleSetDone(${ei},${si})" class="w-7 h-7 rounded-lg text-xs font-bold ${s.done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-300'}">✓</button>
@@ -1204,7 +1222,7 @@
       alert('오늘 운동 기록이 저장되었습니다!');
     }
 
-    // ==================== 달력 & 종목 성장 그래프 ====================
+    // ==================== 3. 달력 탭 (요청 3번: 유산소 색상 sky-400으로 분리) ====================
     function renderCalendarTab() {
       document.getElementById('calendar-month-label').textContent = `${calYear}년 ${calMonth+1}월`;
       const prefix = `${calYear}-${String(calMonth+1).padStart(2,'0')}`;
@@ -1217,7 +1235,7 @@
 
       const firstDay = new Date(calYear, calMonth, 1).getDay();
       const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
-      const dots = { CHEST:'bg-rose-500', BACK:'bg-emerald-500', LOWER:'bg-indigo-500', SHOULDER:'bg-amber-500', CARDIO:'bg-teal-400', REST:'bg-slate-600' };
+      const dots = { CHEST:'bg-rose-500', BACK:'bg-emerald-500', LOWER:'bg-indigo-500', SHOULDER:'bg-amber-500', CARDIO:'bg-sky-400', REST:'bg-slate-600' };
       let html = '';
       for (let i=0; i<firstDay; i++) html += `<div class="h-12 rounded-xl bg-slate-950/30"></div>`;
       for (let d=1; d<=daysInMonth; d++) {
@@ -1226,9 +1244,7 @@
         const pTotal = getProteinTotal(ds);
         const sel = ds === selectedCalDate;
         const isToday = ds === TODAY_STR;
-        const pBar = pTotal > 0
-          ? `<span class="w-4 h-1 rounded-full mt-0.5 ${pTotal >= appState.proteinGoal ? 'bg-emerald-400' : 'bg-amber-400/70'}"></span>`
-          : '';
+        const pBar = pTotal > 0 ? `<span class="w-4 h-1 rounded-full mt-0.5 ${pTotal >= appState.proteinGoal ? 'bg-emerald-400' : 'bg-amber-400/70'}"></span>` : '';
         html += `<button onclick="selectCalendarDate('${ds}')" class="h-12 rounded-xl flex flex-col items-center justify-center ${sel ? 'bg-indigo-600/30 border border-indigo-400' : 'bg-slate-800/50 border border-transparent'}">
           <span class="text-xs leading-none ${isToday ? 'font-black text-indigo-300' : 'text-slate-200'}">${d}</span>
           ${log ? `<span class="w-2 h-2 rounded-full mt-1 ${dots[log.splitKey]||'bg-indigo-400'}"></span>` : '<span class="h-2 mt-1"></span>'}
@@ -1264,24 +1280,19 @@
           <span>🥩 단백질 섭취: <strong>${pTotal}g</strong> / ${appState.proteinGoal}g</span>
           <span>${ok ? '목표 달성 ✓' : Math.round(pTotal/appState.proteinGoal*100)+'%'}</span>
         </div>`;
-      } else {
-        pEl.innerHTML = '';
-      }
+      } else { pEl.innerHTML = ''; }
 
       const body = document.getElementById('cal-detail-body');
-      if (!log) {
-        body.innerHTML = '<div class="py-1 text-slate-500">운동 기록 없음 · 우측 상단 버튼으로 추가 가능</div>';
-        return;
-      }
+      if (!log) { body.innerHTML = '<div class="py-1 text-slate-500">운동 기록 없음 · 우측 상단 버튼으로 추가 가능</div>'; return; }
       const exHtml = (log.exercises||[]).map(ex => {
         const sets = ex.sets || [];
         const same = sets.length && sets.every(s => s.weight === sets[0].weight && s.reps === sets[0].reps);
         const txt = same
-          ? `${sets[0].weight}kg×${sets[0].reps}회×${sets.length}셋`
-          : sets.map(s => `${s.weight}kg×${s.reps}`).join(' / ');
+          ? `${sets[0].weight > 0 ? sets[0].weight+'kg' : '맨몸'}×${sets[0].reps}회×${sets.length}세트`
+          : sets.map(s => `${s.weight}kg×${s.reps}회`).join(' / ');
         return `<div class="flex justify-between items-center p-2 rounded-xl bg-slate-800/70 gap-2"><span class="font-semibold text-slate-200 shrink-0">${ex.name}</span><span class="text-emerald-300 text-right">${txt}</span></div>`;
       }).join('');
-      const cHtml = (log.cardio||[]).map(c => `<div class="p-2 rounded-xl bg-teal-950/40 border border-teal-500/30 text-teal-200">🏃 ${c.type} · ${c.duration}분 (${c.detail})</div>`).join('');
+      const cHtml = (log.cardio||[]).map(c => `<div class="p-2 rounded-xl bg-sky-950/50 border border-sky-500/30 text-sky-200">🏃 ${c.type} · ${c.duration}분 (${c.detail})</div>`).join('');
       const vHtml = log.totalVolume ? `<div class="text-right text-[11px] text-indigo-300 font-bold pt-1">총 볼륨: ${log.totalVolume.toLocaleString()} kg</div>` : '';
       body.innerHTML = `<div class="space-y-1.5 mt-2">${exHtml}${cHtml}${vHtml}</div>`;
     }
@@ -1289,16 +1300,9 @@
     function populateGrowthSelect() {
       const sel = document.getElementById('growth-exercise-select');
       const freq = {};
-      Object.values(appState.workoutLogs).forEach(log => {
-        (log.exercises || []).forEach(ex => {
-          if (ex.name) freq[ex.name] = (freq[ex.name] || 0) + 1;
-        });
-      });
+      Object.values(appState.workoutLogs).forEach(log => (log.exercises || []).forEach(ex => { if (ex.name) freq[ex.name] = (freq[ex.name] || 0) + 1; }));
       const names = Object.keys(freq).sort((a, b) => freq[b] - freq[a]);
-      if (!names.length) {
-        sel.innerHTML = '<option value="">기록 없음</option>';
-        return;
-      }
+      if (!names.length) { sel.innerHTML = '<option value="">기록 없음</option>'; return; }
       if (!selectedGrowthExercise || !names.includes(selectedGrowthExercise)) {
         selectedGrowthExercise = names.includes('컨벤셔널 데드리프트') ? '컨벤셔널 데드리프트' : names[0];
       }
@@ -1309,22 +1313,15 @@
       const sel = document.getElementById('growth-exercise-select');
       selectedGrowthExercise = sel.value;
       const svg = document.getElementById('exercise-growth-svg');
-      if (!selectedGrowthExercise) {
-        svg.innerHTML = '<text x="160" y="70" fill="#64748b" font-size="11" text-anchor="middle">운동 기록이 없습니다</text>';
-        return;
-      }
+      if (!selectedGrowthExercise) { svg.innerHTML = '<text x="160" y="70" fill="#64748b" font-size="11" text-anchor="middle">운동 기록이 없습니다</text>'; return; }
 
       const points = [];
       Object.keys(appState.workoutLogs).sort().forEach(date => {
-        const log = appState.workoutLogs[date];
-        const found = (log.exercises || []).find(ex => ex.name === selectedGrowthExercise);
+        const found = (appState.workoutLogs[date].exercises || []).find(ex => ex.name === selectedGrowthExercise);
         if (found && found.sets?.length) {
           const maxW = Math.max(...found.sets.map(s => Number(s.weight) || 0));
           const totalReps = found.sets.reduce((a, s) => a + (Number(s.reps) || 0), 0);
-          const best1RM = Math.max(...found.sets.map(s => {
-            const w = Number(s.weight) || 0, r = Number(s.reps) || 0;
-            return w > 0 ? Math.round(w * (1 + r / 30)) : 0;
-          }));
+          const best1RM = Math.max(...found.sets.map(s => { const w = Number(s.weight)||0, r = Number(s.reps)||0; return w > 0 ? Math.round(w * (1 + r / 30)) : 0; }));
           points.push({ date, maxW, totalReps, best1RM });
         }
       });
@@ -1333,51 +1330,31 @@
       const vals = points.map(p => isBodyweight ? p.totalReps : p.maxW);
       const unit = isBodyweight ? '회' : 'kg';
       document.getElementById('growth-chart-sub').textContent = isBodyweight ? '날짜별 총 수행 횟수 추이' : '날짜별 최고 중량(kg) & 추정 1RM 추이';
-
-      if (!points.length) {
-        svg.innerHTML = '<text x="160" y="70" fill="#64748b" font-size="11" text-anchor="middle">선택한 종목의 기록이 없습니다</text>';
-        return;
-      }
+      if (!points.length) { svg.innerHTML = '<text x="160" y="70" fill="#64748b" font-size="11" text-anchor="middle">선택한 종목의 기록이 없습니다</text>'; return; }
 
       const prVal = Math.max(...vals);
       const pr1RM = Math.max(...points.map(p => p.best1RM));
       const diff = vals.length >= 2 ? Number((vals[vals.length - 1] - vals[0]).toFixed(1)) : 0;
-
       document.getElementById('growth-pr').textContent = `${prVal}${unit}`;
       document.getElementById('growth-1rm').textContent = isBodyweight ? `${points.length}회 수행` : `${pr1RM}kg`;
       document.getElementById('growth-delta').textContent = `${diff >= 0 ? '+' : ''}${diff}${unit}`;
       document.getElementById('growth-delta').className = `text-sm font-extrabold ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
       if (points.length === 1) {
-        svg.innerHTML = `
-          <circle cx="160" cy="65" r="5" fill="#818cf8" />
-          <text x="160" y="50" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">${vals[0]}${unit}</text>
-          <text x="160" y="92" fill="#94a3b8" font-size="10" text-anchor="middle">${points[0].date.slice(5)} (2회 이상 기록 시 선 그래프 표시)</text>
-        `;
+        svg.innerHTML = `<circle cx="160" cy="65" r="5" fill="#818cf8" /><text x="160" y="50" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">${vals[0]}${unit}</text><text x="160" y="92" fill="#94a3b8" font-size="10" text-anchor="middle">${points[0].date.slice(5)} (2회 이상 기록 시 선 그래프)</text>`;
         return;
       }
 
-      const minV = Math.min(...vals);
-      const maxV = Math.max(...vals);
+      const minV = Math.min(...vals), maxV = Math.max(...vals);
       const pad = Math.max(2, (maxV - minV) * 0.25);
-      const yMin = Math.max(0, minV - pad);
-      const yMax = maxV + pad;
+      const yMin = Math.max(0, minV - pad), yMax = maxV + pad;
       const stepX = 270 / (points.length - 1);
-
       const coords = points.map((p, i) => {
         const v = isBodyweight ? p.totalReps : p.maxW;
-        const x = 25 + i * stepX;
-        const y = 105 - ((v - yMin) / Math.max(1, yMax - yMin)) * 80;
-        return { x, y, v, date: p.date.slice(5) };
+        return { x: 25 + i * stepX, y: 105 - ((v - yMin) / Math.max(1, yMax - yMin)) * 80, v, date: p.date.slice(5) };
       });
-
       const poly = coords.map(c => `${c.x},${c.y}`).join(' ');
-      const nodes = coords.map(c => `
-        <circle cx="${c.x}" cy="${c.y}" r="4" fill="#818cf8" stroke="#020617" stroke-width="1.5" />
-        <text x="${c.x}" y="${c.y - 9}" fill="#e2e8f0" font-size="9.5" font-weight="bold" text-anchor="middle">${c.v}${unit}</text>
-        <text x="${c.x}" y="126" fill="#64748b" font-size="8.5" text-anchor="middle">${c.date}</text>
-      `).join('');
-
+      const nodes = coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="4" fill="#818cf8" stroke="#020617" stroke-width="1.5" /><text x="${c.x}" y="${c.y - 9}" fill="#e2e8f0" font-size="9.5" font-weight="bold" text-anchor="middle">${c.v}${unit}</text><text x="${c.x}" y="126" fill="#64748b" font-size="8.5" text-anchor="middle">${c.date}</text>`).join('');
       svg.innerHTML = `<polyline fill="none" stroke="#818cf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />${nodes}`;
     }
 
@@ -1400,7 +1377,6 @@
       }).join('');
     }
 
-    // ==================== 달력 편집 ====================
     function openCalendarEditModal() {
       const log = appState.workoutLogs[selectedCalDate];
       document.getElementById('cal-edit-title').textContent = `${selectedCalDate} 기록 편집`;
@@ -1420,15 +1396,11 @@
       renderCalEditExercises();
       document.getElementById('calendar-edit-modal').classList.remove('hidden');
     }
-
     function onCalEditSplitChange() {
       const key = document.getElementById('cal-edit-split').value;
-      calEditExercisesTemp = (appState.routines[key]?.exercises || []).map(e => ({
-        name: e.name, sets: Array.from({ length: e.sets }, () => ({ weight: e.weight, reps: e.reps }))
-      }));
+      calEditExercisesTemp = (appState.routines[key]?.exercises || []).map(e => ({ name: e.name, sets: Array.from({ length: e.sets }, () => ({ weight: e.weight, reps: e.reps })) }));
       renderCalEditExercises();
     }
-
     function renderCalEditExercises() {
       document.getElementById('cal-edit-auto-volume').textContent = `${calcVol(calEditExercisesTemp).toLocaleString()} kg`;
       document.getElementById('cal-edit-exercises-list').innerHTML = calEditExercisesTemp.map((ex, i) => {
@@ -1443,79 +1415,411 @@
         </div>`;
       }).join('');
     }
-
     function updateCalEditUniform(i, f, v) { calEditExercisesTemp[i].sets.forEach(s => s[f] = Number(v)||0); renderCalEditExercises(); }
-    function updateCalEditSetCount(i, c) {
-      const n = Math.max(1, Math.min(10, Number(c)||1));
-      const f = calEditExercisesTemp[i].sets[0] || { weight:20, reps:10 };
-      calEditExercisesTemp[i].sets = Array.from({ length: n }, () => ({ weight: f.weight, reps: f.reps }));
-      renderCalEditExercises();
-    }
+    function updateCalEditSetCount(i, c) { const n = Math.max(1, Math.min(10, Number(c)||1)); const f = calEditExercisesTemp[i].sets[0] || { weight:20, reps:10 }; calEditExercisesTemp[i].sets = Array.from({ length: n }, () => ({ weight: f.weight, reps: f.reps })); renderCalEditExercises(); }
     function addCalEditExercise() { calEditExercisesTemp.push({ name:'새 종목', sets:mkSets([[20,10],[20,10],[20,10]]) }); renderCalEditExercises(); }
-
     function saveCalendarEdit() {
       const sk = document.getElementById('cal-edit-split').value;
       const def = SPLIT_DEFINITIONS[sk] || SPLIT_DEFINITIONS.CHEST;
       const cm = Number(document.getElementById('cal-edit-cardio-min').value) || 0;
       const cn = document.getElementById('cal-edit-cardio-note').value.trim() || '유산소';
       const pVal = Number(document.getElementById('cal-edit-protein').value) || 0;
-
-      if (pVal > 0 && pVal !== getProteinTotal(selectedCalDate)) {
-        appState.proteinLogs[selectedCalDate] = [{ label: '일일 합계', grams: pVal }];
-      } else if (pVal === 0 && document.getElementById('cal-edit-protein').value === '0') {
-        appState.proteinLogs[selectedCalDate] = [];
-      }
-
+      if (pVal > 0 && pVal !== getProteinTotal(selectedCalDate)) appState.proteinLogs[selectedCalDate] = [{ label: '일일 합계', grams: pVal }];
+      else if (pVal === 0 && document.getElementById('cal-edit-protein').value === '0') appState.proteinLogs[selectedCalDate] = [];
       if (calEditExercisesTemp.length || cm > 0) {
-        appState.workoutLogs[selectedCalDate] = {
-          date: selectedCalDate, splitKey: sk, splitTitle: def.title,
-          exercises: calEditExercisesTemp, cardio: cm > 0 ? [{ type:'유산소', duration:cm, detail:cn }] : [],
-          totalVolume: calcVol(calEditExercisesTemp)
-        };
+        appState.workoutLogs[selectedCalDate] = { date: selectedCalDate, splitKey: sk, splitTitle: def.title, exercises: calEditExercisesTemp, cardio: cm > 0 ? [{ type:'유산소', duration:cm, detail:cn }] : [], totalVolume: calcVol(calEditExercisesTemp) };
       }
       saveState(); closeModal('calendar-edit-modal'); renderAll();
     }
-
     function deleteCalendarLog() { delete appState.workoutLogs[selectedCalDate]; saveState(); closeModal('calendar-edit-modal'); renderCalendarTab(); }
 
-    // ==================== 인바디 탭 ====================
-    function renderInBodyTab() {
-      const list = appState.inBodyRecords;
-      if (list.length) {
-        const l = list[list.length - 1];
-        document.getElementById('inbody-latest-weight').textContent = `${l.weight} kg`;
-        document.getElementById('inbody-latest-muscle').textContent = `${l.muscle} kg`;
-        document.getElementById('inbody-latest-fat').textContent = `${l.fat} %`;
-      }
-      document.getElementById('inbody-history-list').innerHTML = [...list].reverse().map(r =>
-        `<div class="flex justify-between p-2 rounded-xl bg-slate-800/70 text-xs"><span class="text-slate-400">${r.date}</span><span>체중 ${r.weight}kg · <strong class="text-emerald-400">근육 ${r.muscle}kg</strong> · 체지방 ${r.fat}%</span></div>`
-      ).join('');
+    // ==================== 4. 인바디 탭 (요청 1번: 터치 수치 확인 + 요청 4번: OCR/QR 스캔) ====================
+    function selectInBodyPoint(idx) {
+      selectedInBodyIdx = idx;
+      renderInBodyTab();
+    }
 
+    function fmtDelta(cur, prev, unit) {
+      if (prev === undefined || prev === null) return '';
+      const diff = Number((cur - prev).toFixed(1));
+      if (diff === 0) return '<span class="text-slate-500 ml-0.5">(±0)</span>';
+      return `<span class="text-slate-400 ml-0.5">(${diff > 0 ? '+' : ''}${diff}${unit})</span>`;
+    }
+
+    function renderInBodyTab() {
+      appState.inBodyRecords.sort((a, b) => a.date.localeCompare(b.date));
+      const list = appState.inBodyRecords;
+      if (!list.length) return;
+
+      if (selectedInBodyIdx < 0 || selectedInBodyIdx >= list.length) {
+        selectedInBodyIdx = list.length - 1;
+      }
+
+      const latest = list[list.length - 1];
+      document.getElementById('inbody-latest-weight').textContent = `${latest.weight} kg`;
+      document.getElementById('inbody-latest-muscle').textContent = `${latest.muscle} kg`;
+      document.getElementById('inbody-latest-fat').textContent = `${latest.fat} %`;
+
+      // 선택된 지점 수치 배너
+      const selRec = list[selectedInBodyIdx];
+      const prevRec = selectedInBodyIdx > 0 ? list[selectedInBodyIdx - 1] : null;
+      document.getElementById('inbody-point-detail').innerHTML = `
+        <span class="font-bold text-indigo-300">📌 ${selRec.date}</span>
+        <div class="flex flex-wrap gap-2 text-[11px]">
+          <span>체중 <strong class="text-white">${selRec.weight}kg</strong>${fmtDelta(selRec.weight, prevRec?.weight, '')}</span>
+          <span>근육 <strong class="text-emerald-400">${selRec.muscle}kg</strong>${fmtDelta(selRec.muscle, prevRec?.muscle, '')}</span>
+          <span>체지방 <strong class="text-amber-400">${selRec.fat}%</strong>${fmtDelta(selRec.fat, prevRec?.fat, '')}</span>
+        </div>
+      `;
+
+      // 히스토리 목록 (터치 시 그래프 선택)
+      document.getElementById('inbody-history-list').innerHTML = [...list].map((r, origIdx) => ({ r, origIdx })).reverse().map(({ r, origIdx }) => `
+        <div onclick="selectInBodyPoint(${origIdx})" class="flex justify-between items-center p-2 rounded-xl text-xs cursor-pointer transition ${origIdx === selectedInBodyIdx ? 'bg-indigo-600/25 border border-indigo-400/50' : 'bg-slate-800/70 border border-transparent hover:bg-slate-800'}">
+          <span class="text-slate-300 font-medium">${r.date}</span>
+          <div class="flex items-center gap-2">
+            <span>체중 ${r.weight}kg · <strong class="text-emerald-400">근육 ${r.muscle}kg</strong> · <span class="text-amber-300">${r.fat}%</span></span>
+            <button onclick="event.stopPropagation(); deleteInBodyRecord(${origIdx});" class="text-slate-500 hover:text-rose-400 px-1" title="삭제">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      // 인터랙티브 SVG 트렌드 그래프
       const svg = document.getElementById('inbody-chart');
-      if (list.length < 2) { svg.innerHTML = ''; return; }
-      const wMin = Math.min(...list.map(r=>r.weight))-1, wMax = Math.max(...list.map(r=>r.weight))+1;
-      const mMin = Math.min(...list.map(r=>r.muscle))-0.5, mMax = Math.max(...list.map(r=>r.muscle))+0.5;
-      const sx = 280 / (list.length - 1);
-      const wp = list.map((r,i) => `${20+i*sx},${110-((r.weight-wMin)/(wMax-wMin))*90}`).join(' ');
-      const mp = list.map((r,i) => `${20+i*sx},${110-((r.muscle-mMin)/(mMax-mMin))*90}`).join(' ');
-      const dots = list.map((r,i) => {
-        const x = 20+i*sx;
-        const wy = 110-((r.weight-wMin)/(wMax-wMin))*90;
-        const my = 110-((r.muscle-mMin)/(mMax-mMin))*90;
-        return `<circle cx="${x}" cy="${wy}" r="3" fill="#818cf8"/><circle cx="${x}" cy="${my}" r="3" fill="#34d399"/>${i%2===0||i===list.length-1?`<text x="${x}" y="126" fill="#64748b" font-size="8" text-anchor="middle">${r.date.slice(5)}</text>`:''}`;
+      if (list.length < 2) {
+        svg.innerHTML = '<text x="160" y="70" fill="#64748b" font-size="11" text-anchor="middle">측정 기록이 2개 이상이면 그래프가 표시됩니다</text>';
+        return;
+      }
+
+      const wMin = Math.min(...list.map(r=>r.weight)) - 1, wMax = Math.max(...list.map(r=>r.weight)) + 1;
+      const mMin = Math.min(...list.map(r=>r.muscle)) - 0.8, mMax = Math.max(...list.map(r=>r.muscle)) + 0.8;
+      const fMin = Math.min(...list.map(r=>r.fat)) - 1.5, fMax = Math.max(...list.map(r=>r.fat)) + 1.5;
+      const sx = 276 / (list.length - 1);
+
+      const getX = (i) => 22 + i * sx;
+      const getWY = (v) => 112 - ((v - wMin) / Math.max(0.1, wMax - wMin)) * 84;
+      const getMY = (v) => 112 - ((v - mMin) / Math.max(0.1, mMax - mMin)) * 84;
+      const getFY = (v) => 112 - ((v - fMin) / Math.max(0.1, fMax - fMin)) * 84;
+
+      const wp = list.map((r,i) => `${getX(i)},${getWY(r.weight)}`).join(' ');
+      const mp = list.map((r,i) => `${getX(i)},${getMY(r.muscle)}`).join(' ');
+      const fp = list.map((r,i) => `${getX(i)},${getFY(r.fat)}`).join(' ');
+
+      const selX = getX(selectedInBodyIdx);
+      const guideLine = `<line x1="${selX}" y1="12" x2="${selX}" y2="118" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.8" />`;
+
+      const hitWidth = Math.max(20, sx);
+      const nodesAndHits = list.map((r, i) => {
+        const x = getX(i);
+        const wy = getWY(r.weight), my = getMY(r.muscle), fy = getFY(r.fat);
+        const isSel = i === selectedInBodyIdx;
+        const showLabel = isSel || i === 0 || i === list.length - 1 || i % Math.ceil(list.length / 4) === 0;
+        const selValueLabels = isSel ? `
+          <text x="${x}" y="${Math.max(12, wy - 8)}" fill="#c7d2fe" font-size="9" font-weight="bold" text-anchor="middle">${r.weight}</text>
+          <text x="${x}" y="${Math.min(115, my + 14)}" fill="#6ee7b7" font-size="9" font-weight="bold" text-anchor="middle">${r.muscle}</text>
+        ` : '';
+        return `
+          <circle cx="${x}" cy="${fy}" r="${isSel ? 4 : 2.3}" fill="#fbbf24" ${isSel ? 'stroke="#020617" stroke-width="1.5"' : 'opacity="0.75"'} />
+          <circle cx="${x}" cy="${wy}" r="${isSel ? 5 : 3}" fill="#818cf8" ${isSel ? 'stroke="#ffffff" stroke-width="1.5"' : ''} />
+          <circle cx="${x}" cy="${my}" r="${isSel ? 5 : 3}" fill="#34d399" ${isSel ? 'stroke="#ffffff" stroke-width="1.5"' : ''} />
+          ${selValueLabels}
+          ${showLabel ? `<text x="${x}" y="133" fill="${isSel ? '#a5b4fc' : '#64748b'}" font-size="${isSel ? 9 : 8}" font-weight="${isSel ? 'bold' : 'normal'}" text-anchor="middle">${r.date.slice(5)}</text>` : ''}
+          <rect x="${x - hitWidth/2}" y="0" width="${hitWidth}" height="140" fill="transparent" style="cursor:pointer" onclick="selectInBodyPoint(${i})" />
+        `;
       }).join('');
-      svg.innerHTML = `<polyline fill="none" stroke="#818cf8" stroke-width="2" points="${wp}"/><polyline fill="none" stroke="#34d399" stroke-width="2" points="${mp}"/>${dots}`;
+
+      svg.innerHTML = `
+        ${guideLine}
+        <polyline fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="3 2" opacity="0.65" points="${fp}"/>
+        <polyline fill="none" stroke="#818cf8" stroke-width="2.2" points="${wp}"/>
+        <polyline fill="none" stroke="#34d399" stroke-width="2.2" points="${mp}"/>
+        ${nodesAndHits}
+      `;
+    }
+
+    function upsertInBodyRecord(dateStr, weight, muscle, fat) {
+      const targetDate = dateStr || TODAY_STR;
+      const idx = appState.inBodyRecords.findIndex(r => r.date === targetDate);
+      const rec = { date: targetDate, weight: Number(weight.toFixed(1)), muscle: Number(muscle.toFixed(1)), fat: Number(fat.toFixed(1)) };
+      if (idx >= 0) appState.inBodyRecords[idx] = rec;
+      else appState.inBodyRecords.push(rec);
+      appState.inBodyRecords.sort((a, b) => a.date.localeCompare(b.date));
+      selectedInBodyIdx = appState.inBodyRecords.findIndex(r => r.date === targetDate);
+      saveState();
+      renderInBodyTab();
     }
 
     function saveInBodyRecord() {
+      const dateStr = document.getElementById('inbody-input-date').value || TODAY_STR;
       const w = parseFloat(document.getElementById('inbody-input-weight').value);
       const m = parseFloat(document.getElementById('inbody-input-muscle').value);
       const f = parseFloat(document.getElementById('inbody-input-fat').value) || 19.0;
       if (!w || !m) { alert('체중과 골격근량을 입력해 주세요.'); return; }
-      const idx = appState.inBodyRecords.findIndex(r => r.date === TODAY_STR);
-      if (idx >= 0) appState.inBodyRecords[idx] = { date:TODAY_STR, weight:w, muscle:m, fat:f };
-      else appState.inBodyRecords.push({ date:TODAY_STR, weight:w, muscle:m, fat:f });
-      saveState(); renderInBodyTab();
+      upsertInBodyRecord(dateStr, w, m, f);
+      showScanStatus('success', `✅ ${dateStr} 인바디 기록(체중 ${w}kg / 골격근 ${m}kg / 체지방 ${f}%)이 저장되었습니다.`);
+    }
+
+    function deleteInBodyRecord(idx) {
+      if (appState.inBodyRecords.length <= 1) { alert('최소 1개 기록은 유지해야 합니다.'); return; }
+      const target = appState.inBodyRecords[idx];
+      if (!confirm(`${target.date} 인바디 기록을 삭제할까요?`)) return;
+      appState.inBodyRecords.splice(idx, 1);
+      selectedInBodyIdx = appState.inBodyRecords.length - 1;
+      saveState();
+      renderInBodyTab();
+    }
+
+    // ==================== 인바디 결과지 사진 OCR & QR 스캔 ====================
+    function showScanStatus(type, htmlMsg) {
+      const el = document.getElementById('inbody-scan-status');
+      const cls = {
+        loading: 'bg-indigo-950/60 border border-indigo-500/40 text-indigo-200',
+        success: 'bg-emerald-950/60 border border-emerald-500/40 text-emerald-200',
+        warn: 'bg-amber-950/60 border border-amber-500/40 text-amber-200',
+        error: 'bg-rose-950/60 border border-rose-500/40 text-rose-200'
+      };
+      el.className = `p-2.5 rounded-xl text-xs ${cls[type] || cls.loading}`;
+      el.innerHTML = htmlMsg;
+      el.classList.remove('hidden');
+    }
+
+    function parseInBodyText(rawText) {
+      const text = (rawText || '').replace(/,/g, '.').replace(/[|｜]/g, ' ');
+      const extractNum = (patterns, min, max) => {
+        for (const re of patterns) {
+          const m = text.match(re);
+          if (m) {
+            const v = parseFloat(m[2] || m[1]);
+            if (!isNaN(v) && v >= min && v <= max) return v;
+          }
+        }
+        return null;
+      };
+
+      const weight = extractNum([
+        /(체\s*중|Weight)[^0-9]{0,25}(\d{2,3}(?:\.\d)?)/i,
+        /(\d{2,3}\.\d)\s*kg/i
+      ], 35, 160);
+
+      const muscle = extractNum([
+        /(골\s*격\s*근\s*량|골격근|SMM|Skeletal\s*Muscle(?:\s*Mass)?)[^0-9]{0,25}(\d{2}(?:\.\d)?)/i
+      ], 15, 65);
+
+      const fat = extractNum([
+        /(체\s*지\s*방\s*률|체지방율|PBF|Percent\s*Body\s*Fat)[^0-9]{0,25}(\d{1,2}(?:\.\d)?)/i
+      ], 3, 55);
+
+      let date = null;
+      const dm = text.match(/(202\d)[.\-\/년\s]+(0?[1-9]|1[0-2])[.\-\/월\s]+(0?[1-9]|[12]\d|3[01])/);
+      if (dm) date = `${dm[1]}-${String(dm[2]).padStart(2,'0')}-${String(dm[3]).padStart(2,'0')}`;
+
+      return { weight, muscle, fat, date };
+    }
+
+    function parseQrDataPayload(data) {
+      let weight = null, muscle = null, fat = null, date = null;
+      // 1) URL 쿼리 파라미터 방식 파싱
+      try {
+        const u = new URL(data);
+        const getP = (keys) => {
+          for (const k of keys) {
+            const v = u.searchParams.get(k);
+            if (v && !isNaN(parseFloat(v))) return parseFloat(v);
+          }
+          return null;
+        };
+        weight = getP(['wt', 'weight', 'Weight', 'w']);
+        muscle = getP(['smm', 'SMM', 'muscle', 'm']);
+        fat = getP(['pbf', 'PBF', 'fat', 'bfp', 'f']);
+        const dParam = u.searchParams.get('date') || u.searchParams.get('dt');
+        if (dParam && /^\d{4}-\d{2}-\d{2}$/.test(dParam)) date = dParam;
+      } catch {}
+
+      // 2) 일반 텍스트/키-값 문자열 파싱 보조
+      if (!weight && !muscle && !fat) {
+        const parsed = parseInBodyText(data);
+        weight = parsed.weight; muscle = parsed.muscle; fat = parsed.fat; date = parsed.date;
+      }
+      return { weight, muscle, fat, date };
+    }
+
+    function applyParsedInBody(parsed, sourceLabel) {
+      const targetDate = parsed.date || TODAY_STR;
+      document.getElementById('inbody-input-date').value = targetDate;
+      if (parsed.weight) document.getElementById('inbody-input-weight').value = parsed.weight;
+      if (parsed.muscle) document.getElementById('inbody-input-muscle').value = parsed.muscle;
+      if (parsed.fat) document.getElementById('inbody-input-fat').value = parsed.fat;
+
+      if (parsed.weight && parsed.muscle && parsed.fat) {
+        upsertInBodyRecord(targetDate, parsed.weight, parsed.muscle, parsed.fat);
+        showScanStatus('success', `✅ <strong>${sourceLabel} 자동 저장 완료!</strong><br/>${targetDate} · 체중 ${parsed.weight}kg / 골격근 ${parsed.muscle}kg / 체지방 ${parsed.fat}%`);
+      } else if (parsed.weight || parsed.muscle || parsed.fat) {
+        showScanStatus('warn', `⚠️ 일부 수치만 인식되었습니다. 아래 입력칸에서 빈 항목을 보완한 뒤 <strong>[인바디 저장]</strong>을 눌러주세요.`);
+      } else {
+        showScanStatus('error', `❌ 수치를 자동으로 찾지 못했습니다. 결과지의 <strong>체중 · 골격근량 · 체지방률</strong> 글자가 선명하게 보이도록 가까이 찍어 다시 시도해 주세요.`);
+      }
+    }
+
+    function triggerInBodyPhotoScan() {
+      const inp = document.getElementById('inbody-ocr-input');
+      inp.value = '';
+      inp.click();
+    }
+
+    async function handleInBodyPhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      showScanStatus('loading', '⏳ 인바디 결과지 이미지를 분석하고 있습니다... (최초 1회 한국어 인식 모델 로딩에 약 5~10초 소요)');
+
+      try {
+        const imgUrl = URL.createObjectURL(file);
+        const img = new Image();
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = imgUrl; });
+
+        // 1) 해상도 정규화 + 흑백 고대비 전처리
+        const maxW = 1600;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        // 혹시 사진 속 QR에 평문 수치가 들어있는지 먼저 검사
+        if (typeof jsQR !== 'undefined') {
+          const qrImg = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const qrCode = jsQR(qrImg.data, canvas.width, canvas.height);
+          if (qrCode && qrCode.data) {
+            const qrParsed = parseQrDataPayload(qrCode.data);
+            if (qrParsed.weight && qrParsed.muscle) {
+              URL.revokeObjectURL(imgUrl);
+              applyParsedInBody(qrParsed, 'QR 코드');
+              return;
+            }
+          }
+        }
+
+        // 대비 강화 (OCR 인식률 향상)
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const gray = 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
+          const contrast = Math.min(255, Math.max(0, (gray - 128) * 1.4 + 128));
+          d[i] = d[i+1] = d[i+2] = contrast;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        URL.revokeObjectURL(imgUrl);
+
+        if (typeof Tesseract === 'undefined') {
+          showScanStatus('error', 'OCR 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.');
+          return;
+        }
+
+        const { data: { text } } = await Tesseract.recognize(canvas, 'kor+eng', {
+          logger: (m) => {
+            if (m.status === 'recognizing text') {
+              showScanStatus('loading', `⏳ 텍스트 인식 중... (${Math.round((m.progress || 0) * 100)}%)`);
+            }
+          }
+        });
+
+        const parsed = parseInBodyText(text);
+        applyParsedInBody(parsed, '결과지 스캔');
+      } catch (err) {
+        showScanStatus('error', '이미지 스캔 중 오류가 발생했습니다. 다시 시도해 주세요.');
+      }
+    }
+
+    // ==================== 실시간 QR 코드 스캐너 ====================
+    let qrStream = null, qrRafId = null;
+
+    async function openQrScannerModal() {
+      document.getElementById('qr-scanner-modal').classList.remove('hidden');
+      const msgEl = document.getElementById('qr-camera-msg');
+      msgEl.textContent = '카메라 권한 요청 중...';
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        msgEl.textContent = '이 브라우저에서는 실시간 카메라를 지원하지 않습니다. 아래 [QR 사진에서 읽기]를 이용해 주세요.';
+        return;
+      }
+
+      try {
+        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const video = document.getElementById('qr-video');
+        video.srcObject = qrStream;
+        await video.play();
+        msgEl.textContent = 'QR 코드를 비춰주세요...';
+        scanQrFrame();
+      } catch {
+        msgEl.textContent = '카메라 접근이 거부되었습니다. 브라우저 카메라 권한을 허용하거나 [QR 사진에서 읽기]를 사용해 주세요.';
+      }
+    }
+
+    function scanQrFrame() {
+      const video = document.getElementById('qr-video');
+      const canvas = document.getElementById('qr-canvas');
+      if (!qrStream || video.readyState !== video.HAVE_ENOUGH_DATA) {
+        qrRafId = requestAnimationFrame(scanQrFrame);
+        return;
+      }
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const code = typeof jsQR !== 'undefined' ? jsQR(imgData.data, canvas.width, canvas.height) : null;
+
+      if (code && code.data) {
+        closeQrScannerModal();
+        handleDecodedQrText(code.data);
+        return;
+      }
+      qrRafId = requestAnimationFrame(scanQrFrame);
+    }
+
+    function closeQrScannerModal() {
+      if (qrRafId) { cancelAnimationFrame(qrRafId); qrRafId = null; }
+      if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
+      document.getElementById('qr-scanner-modal').classList.add('hidden');
+    }
+
+    function triggerQrImageFallback() {
+      const inp = document.getElementById('qr-file-input');
+      inp.value = '';
+      inp.click();
+    }
+
+    function handleQrImageFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const canvas = document.getElementById('qr-canvas');
+        canvas.width = img.width; canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = typeof jsQR !== 'undefined' ? jsQR(data.data, canvas.width, canvas.height) : null;
+        URL.revokeObjectURL(url);
+        closeQrScannerModal();
+        if (code && code.data) handleDecodedQrText(code.data);
+        else showScanStatus('error', '❌ 사진에서 QR 코드를 찾지 못했습니다. [결과지 사진 스캔]을 이용해 보세요.');
+      };
+      img.src = url;
+    }
+
+    function handleDecodedQrText(qrText) {
+      const parsed = parseQrDataPayload(qrText);
+      if (parsed.weight || parsed.muscle || parsed.fat) {
+        applyParsedInBody(parsed, 'QR 스캔');
+      } else {
+        const isUrl = /^https?:\/\//i.test(qrText);
+        showScanStatus('warn', `
+          ℹ️ QR 코드를 읽었으나 <strong>인바디 공식 앱 전용 암호화 코드</strong>입니다.<br/>
+          결과지 전체를 <button onclick="triggerInBodyPhotoScan()" class="underline font-bold text-indigo-300">📄 결과지 사진 스캔</button>으로 찍어주시면 수치를 자동 추출해 드립니다.
+          ${isUrl ? ` <a href="${qrText}" target="_blank" rel="noopener noreferrer" class="underline text-sky-300 ml-1">링크 열기↗</a>` : ''}
+        `);
+      }
     }
 
     // ==================== 공용 모달 & 타이머 ====================
@@ -1556,7 +1860,7 @@
       clearInterval(timerInt); timerInt=null; timerMode=m;
       document.getElementById('timer-start-btn').textContent='▶ 시작';
       document.getElementById('timer-mode-rest').className = m==='REST' ? 'px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-400';
-      document.getElementById('timer-mode-emom').className = m==='EMOM' ? 'px-3 py-1 rounded-lg text-xs font-bold bg-teal-600 text-white' : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-400';
+      document.getElementById('timer-mode-emom').className = m==='EMOM' ? 'px-3 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white' : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-400';
       document.getElementById('timer-rest-presets').classList.toggle('hidden', m!=='REST');
       document.getElementById('timer-emom-presets').classList.toggle('hidden', m==='REST');
       document.getElementById('timer-round-badge').classList.toggle('hidden', m==='REST');
@@ -1589,9 +1893,7 @@
         if (saved) {
           document.getElementById('fb-sync-id').value = saved.syncId || 'seunghyun-fitlog';
           document.getElementById('fb-config-input').value = JSON.stringify(saved.config, null, 2);
-        } else {
-          document.getElementById('fb-sync-id').value = 'seunghyun-fitlog';
-        }
+        } else { document.getElementById('fb-sync-id').value = 'seunghyun-fitlog'; }
       } catch {}
       document.getElementById('backup-modal').classList.remove('hidden');
     }
